@@ -5,7 +5,7 @@ import { RecipientLayout } from '@/layouts/RecipientLayout';
 import { LoginForm } from '@/features/auth/LoginForm';
 import { RecipientRegisterForm } from '@/features/auth/RecipientRegisterForm';
 import { DashboardRouter } from '@/features/dashboard/DashboardRouter';
-import { AudienceShell } from '@/features/audience/AudienceShell';
+import { AudienceManagement } from '@/features/audience/AudienceManagement';
 import { SegmentsShell } from '@/features/segments/SegmentsShell';
 import { CampaignsShell } from '@/features/campaigns/CampaignsShell';
 import { TemplatesShell } from '@/features/templates/TemplatesShell';
@@ -63,7 +63,7 @@ export const router = createBrowserRouter([
         path: 'audience',
         element: (
           <RoleGuard allowedRoles={['ORG_ADMIN', 'CAMPAIGN_MANAGER']}>
-            <AudienceShell />
+            <AudienceManagement />
           </RoleGuard>
         ),
       },

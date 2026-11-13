@@ -10,6 +10,7 @@ urlpatterns = [
     path('api/v1/auth/', include('apps.authentication.urls')),
     path('api/v1/me/', MeView.as_view(), name='current_user_profile'),
     path('api/v1/organizations/', include('apps.organizations.urls')),
+    path('api/v1/audience/', include('apps.audience.urls')),
 
     # OpenAPI Schema & Swagger Docs
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),

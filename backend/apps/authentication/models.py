@@ -91,3 +91,4 @@ class Recipient(TimeStampedUUIDModel):
 
     def __str__(self):
         return f"{self.full_name} <{self.email}> ({self.preferred_language})"
+

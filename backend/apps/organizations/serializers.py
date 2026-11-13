@@ -34,3 +34,4 @@ class ProvisionStaffSerializer(serializers.Serializer):
 
     def validate_email(self, value):
         return value.lower().strip()
+

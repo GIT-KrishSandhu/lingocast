@@ -213,3 +213,4 @@ def test_manager_cannot_provision_staff(api_client, setup_tenants_and_users):
         'role': 'COMMUNICATION_SPECIALIST'
     }, format='json')
     assert prov_resp.status_code == 403
+

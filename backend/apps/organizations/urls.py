@@ -12,3 +12,4 @@ urlpatterns = [
     path('<uuid:org_id>/staff/', OrganizationStaffManagementView.as_view(), name='organization_staff_management'),
     path('<uuid:org_id>/staff/<uuid:membership_id>/', OrganizationStaffMembershipDetailView.as_view(), name='organization_staff_membership_detail'),
 ]
+

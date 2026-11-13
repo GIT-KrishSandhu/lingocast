@@ -59,3 +59,4 @@ class AudienceRecordStatusSerializer(serializers.ModelSerializer):
     class Meta:
         model = AudienceRecord
         fields = ['is_active']
+

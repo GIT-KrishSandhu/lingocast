@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     'apps.authentication',
     'apps.organizations',
     'apps.audience',
+    'apps.segments',
 ]
 
 MIDDLEWARE = [

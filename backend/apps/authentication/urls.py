@@ -9,3 +9,4 @@ urlpatterns = [
     path('register/', RecipientRegisterView.as_view(), name='recipient_register'),
     path('logout/', LogoutView.as_view(), name='logout'),
 ]
+

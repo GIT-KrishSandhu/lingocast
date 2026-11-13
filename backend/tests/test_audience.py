@@ -147,3 +147,4 @@ Invalid Email,invalid-email-address,+919999999994,40,Male,Banker,Hindi,Delhi,Cen
     rec = AudienceRecord.objects.get(email='citizen_match@example.org')
     assert rec.recipient is not None
     assert rec.recipient.email == 'citizen_match@example.org'
+

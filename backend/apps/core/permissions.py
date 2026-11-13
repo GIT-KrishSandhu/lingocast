@@ -56,3 +56,4 @@ class IsCommunicationSpecialist(permissions.BasePermission):
             StaffRole.CAMPAIGN_MANAGER,
             StaffRole.COMMUNICATION_SPECIALIST
         ]
+

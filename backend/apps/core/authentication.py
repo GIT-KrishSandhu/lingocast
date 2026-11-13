@@ -74,3 +74,4 @@ class DualJWTAuthentication(JWTAuthentication):
             request.active_organization = None
 
         return (user, token)
+

@@ -133,3 +133,4 @@ class OrganizationStaffMembershipDetailView(APIView):
 
         membership.save()
         return Response(StaffMemberDetailsSerializer(membership).data, status=status.HTTP_200_OK)
+

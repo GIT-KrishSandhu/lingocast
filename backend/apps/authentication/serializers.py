@@ -54,3 +54,4 @@ class ProfileUpdateSerializer(serializers.Serializer):
             setattr(instance, attr, value)
         instance.save()
         return instance
+

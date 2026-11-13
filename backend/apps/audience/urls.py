@@ -12,3 +12,4 @@ urlpatterns = [
     path('<uuid:id>/', AudienceDetailUpdateView.as_view(), name='audience_detail_update'),
     path('<uuid:id>/status/', AudienceStatusUpdateView.as_view(), name='audience_status_update'),
 ]
+

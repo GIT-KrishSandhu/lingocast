@@ -25,3 +25,4 @@ class AudienceRecordFilter(django_filters.FilterSet):
             'min_age',
             'max_age',
         ]
+

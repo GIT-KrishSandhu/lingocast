@@ -58,3 +58,4 @@ class AudienceRecord(TimeStampedUUIDModel):
 
     def __str__(self):
         return f"{self.full_name} <{self.email}> ({self.organization.name})"
+

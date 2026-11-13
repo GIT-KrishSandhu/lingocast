@@ -42,3 +42,4 @@ def custom_exception_handler(exc, context):
         response.data = formatted_data
 
     return response
+

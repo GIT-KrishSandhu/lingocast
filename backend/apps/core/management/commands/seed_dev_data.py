@@ -79,3 +79,4 @@ class Command(BaseCommand):
         recipient_user.save()
 
         self.stdout.write(self.style.SUCCESS('Successfully seeded development data for all 4 personas!'))
+

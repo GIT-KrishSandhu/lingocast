@@ -197,3 +197,4 @@ class MeView(APIView):
             'actor_type': actor_type,
             'user': user_data,
         })
+

@@ -72,6 +72,12 @@ class Campaign(models.Model):
         related_name='assigned_campaigns',
         blank=True
     )
+    selected_templates = models.ManyToManyField(
+        'communication_templates.CommunicationTemplate',
+        through='CampaignTemplate',
+        related_name='campaigns_selected',
+        blank=True
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -153,3 +159,55 @@ class CampaignAssignment(models.Model):
     def save(self, *args, **kwargs):
         self.full_clean()
         super().save(*args, **kwargs)
+
+
+class CampaignTemplate(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    campaign = models.ForeignKey(
+        Campaign,
+        on_delete=models.CASCADE,
+        related_name='campaign_templates'
+    )
+    template = models.ForeignKey(
+        'communication_templates.CommunicationTemplate',
+        on_delete=models.CASCADE,
+        related_name='template_campaigns'
+    )
+    selected_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'campaign_templates'
+        unique_together = ('campaign', 'template')
+
+    def clean(self):
+        super().clean()
+        if self.campaign_id and self.template_id:
+            if self.campaign.organization_id != self.template.organization_id:
+                raise ValidationError('Campaign and CommunicationTemplate must belong to the same organization.')
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+
+class CampaignContent(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    campaign = models.ForeignKey(
+        Campaign,
+        on_delete=models.CASCADE,
+        related_name='contents'
+    )
+    language = models.CharField(max_length=50, default='English')
+    subject = models.CharField(max_length=255, blank=True, default='')
+    content = models.TextField()
+    content_status = models.CharField(max_length=50, default='DRAFT')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'campaign_contents'
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"Content ({self.language}) for {self.campaign.title}"
+

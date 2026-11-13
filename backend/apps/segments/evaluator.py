@@ -127,3 +127,4 @@ def validate_and_build_q_object(criteria: dict) -> Q:
                 combined_q |= current_q
 
     return combined_q if combined_q is not None else Q()
+

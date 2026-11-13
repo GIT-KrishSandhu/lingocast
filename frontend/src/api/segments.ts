@@ -35,3 +35,4 @@ export const segmentsApi = {
     return response.data;
   },
 };
+

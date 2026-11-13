@@ -6,12 +6,21 @@ from rest_framework.filters import SearchFilter, OrderingFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from django.utils import timezone
 from apps.core.permissions import IsStaffActor, IsCommunicationSpecialist
-from apps.campaigns.models import Campaign, CampaignSegment, CampaignAssignment, CampaignStatus
+from apps.campaigns.models import (
+    Campaign,
+    CampaignSegment,
+    CampaignAssignment,
+    CampaignTemplate,
+    CampaignContent,
+    CampaignStatus,
+)
 from apps.campaigns.serializers import (
     CampaignSerializer,
     RejectCampaignSerializer,
     CampaignAssignmentSerializer,
     CampaignAssignmentDetailSerializer,
+    CampaignContentSerializer,
+    SelectTemplateSerializer,
 )
 from apps.organizations.models import OrganizationMembership, StaffRole, MembershipStatus
 
@@ -200,3 +209,93 @@ class CampaignViewSet(viewsets.ModelViewSet):
             return Response({"detail": "Assignment not found."}, status=status.HTTP_404_NOT_FOUND)
 
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=True, methods=['get', 'post'], url_path='contents')
+    def campaign_contents(self, request, pk=None):
+        campaign = self.get_object()
+        membership = getattr(request, 'active_membership', None)
+
+        if membership.role == StaffRole.COMMUNICATION_SPECIALIST:
+            if not campaign.assigned_memberships.filter(id=membership.id).exists():
+                raise PermissionDenied("Communication Specialists can only view or prepare content for campaigns assigned to them.")
+
+        if request.method == 'GET':
+            contents = campaign.contents.all()
+            return Response(CampaignContentSerializer(contents, many=True).data)
+
+        serializer = CampaignContentSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        content = serializer.save(campaign=campaign)
+        return Response(CampaignContentSerializer(content).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=['patch', 'delete'], url_path=r'contents/(?P<content_id>[^/.]+)')
+    def campaign_content_detail(self, request, pk=None, content_id=None):
+        campaign = self.get_object()
+        membership = getattr(request, 'active_membership', None)
+
+        if membership.role == StaffRole.COMMUNICATION_SPECIALIST:
+            if not campaign.assigned_memberships.filter(id=membership.id).exists():
+                raise PermissionDenied("Communication Specialists can only view or prepare content for campaigns assigned to them.")
+
+        try:
+            content = campaign.contents.get(id=content_id)
+        except CampaignContent.DoesNotExist:
+            return Response({"detail": "Campaign content not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        if request.method == 'DELETE':
+            content.delete()
+            return Response(status=status.HTTP_204_NO_CONTENT)
+
+        serializer = CampaignContentSerializer(content, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+    @action(detail=True, methods=['post'], url_path='select-template')
+    def select_template(self, request, pk=None):
+        campaign = self.get_object()
+        membership = getattr(request, 'active_membership', None)
+
+        if membership.role == StaffRole.COMMUNICATION_SPECIALIST:
+            if not campaign.assigned_memberships.filter(id=membership.id).exists():
+                raise PermissionDenied("Communication Specialists can only select templates for campaigns assigned to them.")
+
+        serializer = SelectTemplateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        template_id = serializer.validated_data['template_id']
+        from apps.templates.models import CommunicationTemplate
+        try:
+            template = CommunicationTemplate.objects.get(
+                id=template_id,
+                organization=campaign.organization,
+                is_active=True
+            )
+        except CommunicationTemplate.DoesNotExist:
+            return Response(
+                {"detail": "Template not found or does not belong to the active organization."},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        # 1. Record selection in CampaignTemplate
+        campaign_template, _ = CampaignTemplate.objects.get_or_create(
+            campaign=campaign,
+            template=template
+        )
+
+        # 2. Copy template content into a new independent CampaignContent record
+        # Notice: CampaignContent has NO template_id foreign key!
+        content = CampaignContent.objects.create(
+            campaign=campaign,
+            language=template.language,
+            subject=template.subject,
+            content=template.body_template,
+            content_status='DRAFT'
+        )
+
+        return Response({
+            "message": "Template selected and content copied independently to campaign.",
+            "campaign_template_id": str(campaign_template.id),
+            "content": CampaignContentSerializer(content).data,
+        }, status=status.HTTP_201_CREATED)
+

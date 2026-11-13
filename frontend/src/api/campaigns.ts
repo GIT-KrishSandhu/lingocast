@@ -67,3 +67,4 @@ export const campaignsApi = {
     await apiClient.delete(`/campaigns/${id}/assignments/${membershipId}/`);
   },
 };
+

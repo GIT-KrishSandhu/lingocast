@@ -205,3 +205,4 @@ def test_segment_tenant_isolation(api_client, setup_segment_env):
     # Edu manager cannot read Health segment
     get_resp = client_edu.get(f'/api/v1/segments/{seg_id}/')
     assert get_resp.status_code == 404
+

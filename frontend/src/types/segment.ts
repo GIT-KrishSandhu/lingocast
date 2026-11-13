@@ -29,3 +29,4 @@ export interface SegmentPreviewResponse {
   matching_count: number;
   sample_records: AudienceRecord[];
 }
+

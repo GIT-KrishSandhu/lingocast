@@ -51,3 +51,4 @@ class SegmentPreviewView(APIView):
             'matching_count': matching_count,
             'sample_records': sample_records,
         }, status=status.HTTP_200_OK)
+

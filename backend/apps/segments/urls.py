@@ -10,3 +10,4 @@ urlpatterns = [
     path('preview/', SegmentPreviewView.as_view(), name='segment_preview'),
     path('<uuid:id>/', SegmentDetailUpdateView.as_view(), name='segment_detail_update'),
 ]
+

@@ -35,6 +35,7 @@ import {
   Megaphone,
   Layers,
   Users,
+  FileText,
 } from 'lucide-react';
 import { PageHeader } from '@/components/PageHeader';
 import { EmptyState } from '@/components/EmptyState';
@@ -42,9 +43,11 @@ import { LoadingState } from '@/components/LoadingState';
 import { useAppSelector } from '@/app/hooks';
 import { campaignsApi } from '@/api/campaigns';
 import { segmentsApi } from '@/api/segments';
+import { templatesApi } from '@/api/templates';
 import { organizationsApi, StaffMembership } from '@/api/organizations';
 import { Campaign, CampaignType, CampaignStatus } from '@/types/campaign';
 import { AudienceSegment } from '@/types/segment';
+import { CommunicationTemplate, CampaignContent } from '@/types/template';
 
 const CAMPAIGN_TYPE_LABELS: Record<CampaignType, string> = {
   AWARENESS: 'Public Awareness Drive',
@@ -111,6 +114,15 @@ export const CampaignManagement: React.FC = () => {
   // Specialist Assignment Dialog State
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
   const [assignCampaign, setAssignCampaign] = useState<Campaign | null>(null);
+
+  // Campaign Content Dialog State
+  const [contentDialogOpen, setContentDialogOpen] = useState(false);
+  const [activeCampaignForContent, setActiveCampaignForContent] = useState<Campaign | null>(null);
+  const [campaignContents, setCampaignContents] = useState<CampaignContent[]>([]);
+  const [availableTemplates, setAvailableTemplates] = useState<CommunicationTemplate[]>([]);
+  const [selectedTemplateToCopy, setSelectedTemplateToCopy] = useState('');
+  const [contentActionMessage, setContentActionMessage] = useState<string | null>(null);
+  const [contentLoading, setContentLoading] = useState(false);
 
   const loadData = useCallback(async () => {
     setIsLoading(true);
@@ -287,6 +299,43 @@ export const CampaignManagement: React.FC = () => {
       loadData();
     } catch (err: any) {
       setApiError(err?.response?.data?.detail || 'Failed to update assignment.');
+    }
+  };
+
+  const handleOpenContentDialog = async (camp: Campaign) => {
+    setActiveCampaignForContent(camp);
+    setContentDialogOpen(true);
+    setContentLoading(true);
+    setContentActionMessage(null);
+    try {
+      const [contents, templatesList] = await Promise.all([
+        templatesApi.getCampaignContents(camp.id),
+        templatesApi.list({ category: camp.campaign_type }),
+      ]);
+      setCampaignContents(contents);
+      setAvailableTemplates(templatesList.results);
+    } catch {
+      setApiError('Failed to load campaign contents.');
+    } finally {
+      setContentLoading(false);
+    }
+  };
+
+  const handleSelectTemplateForCampaign = async () => {
+    if (!activeCampaignForContent || !selectedTemplateToCopy) return;
+    try {
+      const resp = await templatesApi.selectTemplateForCampaign(
+        activeCampaignForContent.id,
+        selectedTemplateToCopy
+      );
+      setCampaignContents((prev) => [...prev, resp.content]);
+      setContentActionMessage(
+        'Template selected! Content copied independently into this campaign. Later changes to the template library will not affect this campaign.'
+      );
+      setSelectedTemplateToCopy('');
+      loadData();
+    } catch (err: any) {
+      setApiError(err?.response?.data?.detail || 'Failed to select template.');
     }
   };
 
@@ -475,6 +524,15 @@ export const CampaignManagement: React.FC = () => {
                           </IconButton>
                         </Tooltip>
                       )}
+
+                      <Button
+                        variant="outlined"
+                        size="small"
+                        startIcon={<FileText size={15} />}
+                        onClick={() => handleOpenContentDialog(camp)}
+                      >
+                        Content ({camp.contents?.length || 0})
+                      </Button>
                     </Stack>
                   </Box>
 
@@ -823,6 +881,120 @@ export const CampaignManagement: React.FC = () => {
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
           <Button onClick={() => setAssignDialogOpen(false)}>Done</Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Campaign Content & Template Selection Dialog */}
+      <Dialog
+        open={contentDialogOpen}
+        onClose={() => setContentDialogOpen(false)}
+        maxWidth="md"
+        fullWidth
+      >
+        <DialogTitle sx={{ fontWeight: 700 }}>
+          Campaign Content & Message Variants: {activeCampaignForContent?.title}
+        </DialogTitle>
+        <DialogContent dividers>
+          <Alert severity="info" sx={{ mb: 3 }}>
+            <strong>Campaign Content Copy Architecture:</strong> Selecting a reusable template copies its content into an independent campaign-specific record. Later changes to the template library will not affect this campaign.
+          </Alert>
+
+          {contentActionMessage && (
+            <Alert severity="success" sx={{ mb: 2 }}>
+              {contentActionMessage}
+            </Alert>
+          )}
+
+          {/* Select Reusable Template Selector */}
+          <Box sx={{ p: 2, mb: 3, borderRadius: 1, backgroundColor: 'action.hover' }}>
+            <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1 }}>
+              Select Reusable Template to Copy:
+            </Typography>
+            <Grid container spacing={2} alignItems="center">
+              <Grid item xs={12} sm={8}>
+                <TextField
+                  select
+                  fullWidth
+                  size="small"
+                  label="Available Reusable Templates"
+                  value={selectedTemplateToCopy}
+                  onChange={(e) => setSelectedTemplateToCopy(e.target.value)}
+                >
+                  <MenuItem value="">-- Choose a template to snapshot --</MenuItem>
+                  {availableTemplates.map((tpl) => (
+                    <MenuItem key={tpl.id} value={tpl.id}>
+                      {tpl.name} ({tpl.language} • {tpl.category})
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <Button
+                  fullWidth
+                  variant="contained"
+                  color="primary"
+                  disabled={!selectedTemplateToCopy}
+                  onClick={handleSelectTemplateForCampaign}
+                >
+                  Copy to Campaign
+                </Button>
+              </Grid>
+            </Grid>
+          </Box>
+
+          <Divider sx={{ my: 2 }} />
+
+          <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1 }}>
+            Campaign Message Copies ({campaignContents.length}):
+          </Typography>
+
+          {contentLoading ? (
+            <LoadingState message="Loading campaign content..." />
+          ) : campaignContents.length === 0 ? (
+            <Typography variant="body2" color="text.secondary">
+              No message content created yet. Select a template above or draft custom content.
+            </Typography>
+          ) : (
+            <Stack spacing={2}>
+              {campaignContents.map((cc) => (
+                <Card key={cc.id} variant="outlined" sx={{ p: 2 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                    <Stack direction="row" spacing={1} alignItems="center">
+                      <Chip label={cc.language} size="small" color="primary" />
+                      <Chip label={cc.content_status} size="small" variant="outlined" />
+                    </Stack>
+                    <Typography variant="caption" color="text.secondary">
+                      Last edited: {new Date(cc.updated_at).toLocaleDateString()}
+                    </Typography>
+                  </Box>
+
+                  {cc.subject && (
+                    <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 0.5 }}>
+                      Subject: {cc.subject}
+                    </Typography>
+                  )}
+
+                  <Box
+                    sx={{
+                      p: 1.5,
+                      borderRadius: 1,
+                      backgroundColor: 'background.default',
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      fontFamily: 'monospace',
+                      fontSize: '0.82rem',
+                      whiteSpace: 'pre-wrap',
+                    }}
+                  >
+                    {cc.content}
+                  </Box>
+                </Card>
+              ))}
+            </Stack>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, py: 2 }}>
+          <Button onClick={() => setContentDialogOpen(false)}>Close</Button>
         </DialogActions>
       </Dialog>
     </Box>

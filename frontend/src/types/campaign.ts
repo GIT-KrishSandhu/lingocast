@@ -43,6 +43,7 @@ export interface Campaign {
   reviewed_at: string | null;
   segments: CampaignSegmentDetail[];
   assignments: CampaignAssignmentDetail[];
+  contents?: Array<{ id: string; language: string; subject: string; content: string; content_status: string }>;
   created_at: string;
   updated_at: string;
 }
@@ -56,3 +57,4 @@ export interface CampaignCreateInput {
   ends_at?: string | null;
   segment_ids?: string[];
 }
+

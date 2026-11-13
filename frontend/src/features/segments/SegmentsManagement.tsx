@@ -653,3 +653,4 @@ export const SegmentsManagement: React.FC = () => {
     </Box>
   );
 };
+

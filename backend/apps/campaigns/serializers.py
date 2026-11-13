@@ -1,6 +1,14 @@
 from rest_framework import serializers
 from django.utils import timezone
-from apps.campaigns.models import Campaign, CampaignSegment, CampaignAssignment, CampaignType, CampaignStatus
+from apps.campaigns.models import (
+    Campaign,
+    CampaignSegment,
+    CampaignAssignment,
+    CampaignTemplate,
+    CampaignContent,
+    CampaignType,
+    CampaignStatus,
+)
 from apps.segments.models import AudienceSegment
 from apps.organizations.models import OrganizationMembership
 
@@ -33,6 +41,33 @@ class CampaignAssignmentDetailSerializer(serializers.ModelSerializer):
         fields = ['id', 'user_id', 'email', 'full_name', 'role']
 
 
+class CampaignContentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CampaignContent
+        fields = [
+            'id',
+            'campaign',
+            'language',
+            'subject',
+            'content',
+            'content_status',
+            'created_at',
+            'updated_at',
+        ]
+        read_only_fields = ['id', 'campaign', 'created_at', 'updated_at']
+
+
+class CampaignTemplateDetailSerializer(serializers.ModelSerializer):
+    template_name = serializers.CharField(source='template.name', read_only=True)
+    category = serializers.CharField(source='template.category', read_only=True)
+    language = serializers.CharField(source='template.language', read_only=True)
+
+    class Meta:
+        model = CampaignTemplate
+        fields = ['id', 'campaign', 'template', 'template_name', 'category', 'language', 'selected_at']
+        read_only_fields = ['id', 'campaign', 'selected_at']
+
+
 class CampaignSerializer(serializers.ModelSerializer):
     segment_ids = serializers.ListField(
         child=serializers.UUIDField(),
@@ -42,6 +77,8 @@ class CampaignSerializer(serializers.ModelSerializer):
     )
     segments = CampaignSegmentDetailSerializer(many=True, read_only=True)
     assignments = CampaignAssignmentDetailSerializer(source='assigned_memberships', many=True, read_only=True)
+    contents = CampaignContentSerializer(many=True, read_only=True)
+    selected_templates = CampaignTemplateDetailSerializer(source='campaign_templates', many=True, read_only=True)
     created_by_name = serializers.CharField(source='created_by_membership.staff_user.full_name', read_only=True)
     approved_by_name = serializers.CharField(source='approved_by_membership.staff_user.full_name', read_only=True)
 
@@ -66,6 +103,8 @@ class CampaignSerializer(serializers.ModelSerializer):
             'segment_ids',
             'segments',
             'assignments',
+            'contents',
+            'selected_templates',
             'created_at',
             'updated_at',
         ]
@@ -81,6 +120,8 @@ class CampaignSerializer(serializers.ModelSerializer):
             'reviewed_at',
             'segments',
             'assignments',
+            'contents',
+            'selected_templates',
             'created_at',
             'updated_at',
         ]
@@ -167,3 +208,8 @@ class RejectCampaignSerializer(serializers.Serializer):
 
 class CampaignAssignmentSerializer(serializers.Serializer):
     membership_id = serializers.UUIDField(required=True)
+
+
+class SelectTemplateSerializer(serializers.Serializer):
+    template_id = serializers.UUIDField(required=True)
+

@@ -8,7 +8,7 @@ import { DashboardRouter } from '@/features/dashboard/DashboardRouter';
 import { AudienceManagement } from '@/features/audience/AudienceManagement';
 import { SegmentsManagement } from '@/features/segments/SegmentsManagement';
 import { CampaignManagement } from '@/features/campaigns/CampaignManagement';
-import { TemplatesShell } from '@/features/templates/TemplatesShell';
+import { TemplateManagement } from '@/features/templates/TemplateManagement';
 import { TeamShell } from '@/features/team/TeamShell';
 import { RecipientDashboard } from '@/features/recipient-portal/RecipientDashboard';
 import { ChannelDiscoveryShell } from '@/features/recipient-portal/ChannelDiscoveryShell';
@@ -89,7 +89,7 @@ export const router = createBrowserRouter([
           <RoleGuard
             allowedRoles={['ORG_ADMIN', 'CAMPAIGN_MANAGER', 'COMMUNICATION_SPECIALIST']}
           >
-            <TemplatesShell />
+            <TemplateManagement />
           </RoleGuard>
         ),
       },

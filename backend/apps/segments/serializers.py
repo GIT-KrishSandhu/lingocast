@@ -58,3 +58,4 @@ class SegmentPreviewSerializer(serializers.Serializer):
     def validate_criteria(self, value):
         validate_and_build_q_object(value)
         return value
+

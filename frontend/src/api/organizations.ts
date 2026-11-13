@@ -15,3 +15,4 @@ export const organizationsApi = {
     return response.data;
   },
 };
+

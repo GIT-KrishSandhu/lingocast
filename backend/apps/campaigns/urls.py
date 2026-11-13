@@ -8,3 +8,4 @@ router.register('', CampaignViewSet, basename='campaign')
 urlpatterns = [
     path('', include(router.urls)),
 ]
+

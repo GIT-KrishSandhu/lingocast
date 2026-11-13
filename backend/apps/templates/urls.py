@@ -8,3 +8,4 @@ router.register('', CommunicationTemplateViewSet, basename='template')
 urlpatterns = [
     path('', include(router.urls)),
 ]
+

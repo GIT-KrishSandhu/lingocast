@@ -6,6 +6,7 @@ from apps.authentication.models import StaffUser, Recipient
 from apps.audience.models import AudienceRecord
 from apps.segments.models import AudienceSegment
 from apps.campaigns.models import Campaign, CampaignSegment, CampaignAssignment, CampaignType, CampaignStatus
+from apps.templates.models import CommunicationTemplate
 
 class Command(BaseCommand):
     help = 'Seed initial development organizations and persona users for LingoCast.'
@@ -178,5 +179,63 @@ class Command(BaseCommand):
             )
             CampaignAssignment.objects.get_or_create(campaign=camp1, membership=specialist_membership)
 
-        self.stdout.write(self.style.SUCCESS('Successfully seeded development data for all 4 personas, audience records, segments and campaigns!'))
+        # 8. Communication Templates
+        CommunicationTemplate.objects.get_or_create(
+            organization=health_dept,
+            name='Health Drive Community Alert',
+            defaults={
+                'description': 'Standard notification for statewide public health and vaccination drives.',
+                'category': CampaignType.AWARENESS,
+                'channel_types': ['EMAIL', 'SMS', 'WHATSAPP'],
+                'language': 'English',
+                'subject': 'Important Update from {{ organization_name }}: {{ campaign_title }}',
+                'body_template': (
+                    'Dear {{ recipient_name }},\n\n'
+                    '{{ organization_name }} is conducting the {{ campaign_title }} in {{ city }}, {{ state }}.\n'
+                    'Date: {{ date }}.\n'
+                    'For inquiries and nearest health center details, please contact {{ contact_info }}.\n\n'
+                    'Preferred Language: {{ preferred_language }}.'
+                ),
+                'placeholders': [
+                    'recipient_name',
+                    'organization_name',
+                    'campaign_title',
+                    'city',
+                    'state',
+                    'date',
+                    'contact_info',
+                    'preferred_language',
+                ],
+                'created_by': specialist_user,
+            }
+        )
+
+        CommunicationTemplate.objects.get_or_create(
+            organization=health_dept,
+            name='Emergency Weather Advisory',
+            defaults={
+                'description': 'Urgent advisory bulletin for severe weather or emergency conditions.',
+                'category': CampaignType.EMERGENCY,
+                'channel_types': ['SMS', 'WHATSAPP', 'PUSH', 'WEB_BROADCAST'],
+                'language': 'English',
+                'subject': 'URGENT: Public Advisory from {{ organization_name }}',
+                'body_template': (
+                    'EMERGENCY ALERT for residents in {{ city }}, {{ state }}:\n\n'
+                    '{{ organization_name }} advises all citizens regarding {{ campaign_title }}.\n'
+                    'Please follow official safety guidelines immediately.\n'
+                    'Helpline: {{ contact_info }}. Date issued: {{ date }}.'
+                ),
+                'placeholders': [
+                    'organization_name',
+                    'city',
+                    'state',
+                    'campaign_title',
+                    'contact_info',
+                    'date',
+                ],
+                'created_by': specialist_user,
+            }
+        )
+
+        self.stdout.write(self.style.SUCCESS('Successfully seeded development data for all 4 personas, audience records, segments, campaigns and templates!'))
 

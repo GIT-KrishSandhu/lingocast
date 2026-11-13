@@ -62,3 +62,4 @@ def safe_render_template(text: str, context: dict, escape_html: bool = False) ->
         return match.group(0)
 
     return PLACEHOLDER_REGEX.sub(replacer, text)
+

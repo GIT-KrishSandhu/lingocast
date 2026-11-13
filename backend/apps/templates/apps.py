@@ -6,3 +6,4 @@ class CommunicationTemplatesConfig(AppConfig):
     name = 'apps.templates'
     label = 'communication_templates'
     verbose_name = 'Communication Templates'
+

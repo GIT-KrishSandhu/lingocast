@@ -94,3 +94,4 @@ class TemplatePreviewResponseSerializer(serializers.Serializer):
     rendered_subject = serializers.CharField()
     rendered_body = serializers.CharField()
     placeholders_used = serializers.ListField(child=serializers.CharField())
+

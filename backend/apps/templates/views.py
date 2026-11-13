@@ -108,3 +108,4 @@ class CommunicationTemplateViewSet(viewsets.ModelViewSet):
             'date': timezone.now().strftime('%d %B %Y'),
             'contact_info': 'support@lingocast.gov.in / 1800-111-222',
         }
+

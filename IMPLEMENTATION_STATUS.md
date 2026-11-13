@@ -1,49 +1,54 @@
 # Implementation Status — LingoCast
 
-Last updated: Stage 0 (LingoCast Brand Refresh) Completed. Stage 1 (Backend Foundation & Authentication) In Progress.
+Last updated: Stage 0 (Brand Refresh) and Stage 1 (Backend Foundation, Database, Auth & Staff Management) Completed. Stage 2 (Audience Management) Next.
 
 ## 1. Completed Work
 
 ### Stage 0: LingoCast Brand Refresh (Task 02)
-- **Brand Identity & Vector Assets:**
-  - Integrated `lingocast-logo.svg`, `lingocast-mark.svg`, and `favicon.svg` into `frontend/public/`.
-  - Updated `index.html` with official favicon and title: `LingoCast — AI-Powered Multilingual Public Awareness & Mass Communication Platform`.
-- **Palette & Theme Tokens:**
-  - Configured owner-approved color palette in `frontend/src/theme/tokens.ts` and `frontend/src/theme/index.ts`:
-    - Dominant: `#FEF3E2` (warm cream background)
-    - Secondary: `#FFCB56` (warm yellow emphasis)
-    - Accent / Info: `#73A5CA` (soft blue information/action)
-    - Neutral / Text: `#2A1A0E` (deep cocoa text and high-contrast controls)
-  - Applied semantic MUI overrides: `primary` is `#2A1A0E`, `secondary` is `#FFCB56`, `info` is `#73A5CA`, `background.default` is `#FEF3E2`.
-- **Layout & Application Integration:**
-  - `AuthLayout`: Prominently renders `lingocast-logo.svg` with high-contrast warm cream card container.
-  - `StaffLayout`: Incorporates `lingocast-mark.svg` and updated product branding; replaced legacy hardcoded slate blues with theme tokens.
-  - `RecipientLayout`: Incorporates `lingocast-mark.svg` with "LingoCast Citizen Awareness Portal".
-  - Cleaned all hardcoded colors across dashboards (`AdminDashboard`, `ManagerDashboard`, `SpecialistDashboard`, `RecipientDashboard`).
-- **Verification:**
-  - Vitest: 25 tests passing across 6 test suites.
-  - TypeScript: `tsc --noEmit` passing with 0 errors.
-  - Vite build: production bundle built cleanly in `dist/`.
+- Applied official brand palette: `#FEF3E2` (dominant cream), `#FFCB56` (warm yellow), `#73A5CA` (soft blue), `#2A1A0E` (deep cocoa text/controls).
+- Integrated `lingocast-logo.svg`, `lingocast-mark.svg`, and `favicon.svg`.
+- Updated application title, metadata, layouts (`AuthLayout`, `StaffLayout`, `RecipientLayout`), and theme tokens.
+- All 25 frontend tests passing, typecheck and build passing with 0 errors.
 
-### Prior Phase (Frontend Foundation):
-- Feature-based structure, routing, Redux store, Axios client with JWT refresh queue, isolated dev mock adapter, RBAC guards, role-aware shells for Admin, Manager, Specialist, and Recipient personas.
+### Stage 1: Backend Foundation, Database, Authentication & Staff Management (Task 03)
+- **Architecture & Infrastructure:**
+  - Python / Django 6.1 / Django REST Framework project initialized in `backend/`.
+  - Docker Compose configured for PostgreSQL 16 (`postgres:16-alpine`) on port `5432`.
+  - Simple JWT configured with 15-minute access token and 7-day refresh token rotation.
+  - CORS headers enabled for frontend (`http://localhost:3000`).
+  - OpenAPI schema and Swagger documentation enabled via `drf-spectacular` (`/api/schema/`, `/api/docs/`).
+- **Core Models & PostgreSQL Persistence:**
+  - `Organization`: UUID primary key, name, unique slug, status (`ACTIVE`, `INACTIVE`).
+  - `StaffUser`: Custom Django user model with email as username, full_name, active status, staff flags.
+  - `OrganizationMembership`: Links staff to organizations with role (`ORG_ADMIN`, `CAMPAIGN_MANAGER`, `COMMUNICATION_SPECIALIST`) and status (`ACTIVE`, `INACTIVE`, `SUSPENDED`). Enforces unique `(organization, staff_user)`.
+  - `Recipient`: Global platform identity with unique normalized email, hashed password, preferred language, and active status.
+- **APIs Implemented (`/api/v1/`):**
+  - `POST /api/v1/auth/token/`: Dual staff and recipient authentication returning JWT access/refresh and actor payload.
+  - `POST /api/v1/auth/token/refresh/` & `POST /api/v1/auth/logout/`: Token refresh and logout.
+  - `POST /api/v1/auth/register/`: Public recipient registration.
+  - `GET/PATCH /api/v1/me/`: Current profile, active organization context, and calculated permission list.
+  - `GET /api/v1/organizations/mine/`: Organizations available to the staff user.
+  - `POST /api/v1/organizations/active/`: Server-side validated active organization selection.
+  - `GET/POST /api/v1/organizations/<org_id>/staff/`: Organization Administrator staff provisioning and listing.
+  - `PATCH /api/v1/organizations/<org_id>/staff/<membership_id>/`: Role and status updates.
+- **Authoritative Authorization & Tenancy:**
+  - Custom `DualJWTAuthentication` extracting tenant context via `X-Organization-ID`.
+  - Permission classes: `IsStaffActor`, `IsRecipientActor`, `HasActiveOrganization`, `IsOrganizationAdmin`, `IsCampaignManager`.
+  - Tenant scoping: Cross-tenant access denied at server layer.
+- **Testing & Verification:**
+  - Backend: 11 pytest integration tests passing covering login, registration, inactive user blocking, organization switching, and staff provisioning.
+  - Seed script: `python manage.py seed_dev_data` seeds accounts for all 4 personas.
+  - Live API verified via curl against Django dev server.
 
-## 2. Current Work (Stage 1 — Backend Foundation & Auth)
-- Executing `06_ANTIGRAVITY_PROMPTS/03_BACKEND_FOUNDATION_AUTH_PROMPT.md`:
-  - Initialize Python Django/DRF in `backend/`.
-  - Configure PostgreSQL database, settings, CORS, and Simple JWT.
-  - Create models: `Organization`, `StaffUser`, `OrganizationMembership`, `Recipient`.
-  - Implement endpoints: `/api/v1/auth/token/`, `/api/v1/auth/token/refresh/`, `/api/v1/auth/logout/`, `/api/v1/auth/register/`, `/api/v1/me/`, `/api/v1/organizations/mine/`, `/api/v1/organizations/active/`, and admin staff management.
-  - Implement Docker Compose for reproducible local environment.
-  - Add backend tests for tenant isolation and authentication.
-  - Connect frontend to the live Django backend.
+## 2. Current Work
+- Completed Stage 1. Ready to execute **Stage 2 — Audience Management** (`04_AUDIENCE_MANAGEMENT_PROMPT.md`).
 
 ## 3. Pending Work (Milestone 1 Roadmap)
-- Stage 2: Audience Management (`04_AUDIENCE_MANAGEMENT_PROMPT.md`)
-- Stage 3: Audience Segmentation (`05_SEGMENTATION_PROMPT.md`)
-- Stage 4: Campaign Planning (`06_CAMPAIGN_PLANNING_PROMPT.md`)
-- Stage 5: Communication Templates (`07_COMMUNICATION_TEMPLATES_PROMPT.md`)
-- Stage 6: Full-Stack Integration & M1 Acceptance (`08_M1_INTEGRATION_ACCEPTANCE_PROMPT.md`)
+- Stage 2: Audience Management (AudienceRecord model, CRUD APIs, search/filter/pagination, CSV import with validation and duplicate detection, frontend UI integration).
+- Stage 3: Audience Segmentation (Saved segment builder, AND/OR criteria groups, preview counts, CRUD).
+- Stage 4: Campaign Planning (Campaign model, statuses, multi-segment association, approval workflow).
+- Stage 5: Communication Templates (Reusable template CRUD, placeholders, independent content copy).
+- Stage 6: Full-Stack Integration & M1 Acceptance (End-to-end testing, documentation, final verification).
 
 ## 4. Known Issues & Blockers
 - None.

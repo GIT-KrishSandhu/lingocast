@@ -1,12 +1,16 @@
 {
-  "name": "infosys-multilingual-platform",
+  "name": "lingocast-platform",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "scripts": {
     "dev": "npm run dev --prefix frontend",
     "build": "npm run build --prefix frontend",
     "test": "npm run test --prefix frontend",
-    "typecheck": "npm run typecheck --prefix frontend"
+    "typecheck": "npm run typecheck --prefix frontend",
+    "backend:run": "./backend/.venv/bin/python backend/manage.py runserver 127.0.0.1:8000",
+    "backend:test": "./backend/.venv/bin/pytest backend/tests",
+    "backend:migrate": "./backend/.venv/bin/python backend/manage.py migrate",
+    "backend:seed": "./backend/.venv/bin/python backend/manage.py seed_dev_data",
+    "test:all": "npm run test --prefix frontend && ./backend/.venv/bin/pytest backend/tests"
   }
 }
-

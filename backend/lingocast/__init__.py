@@ -1,0 +1,1 @@
+# LingoCast Django Project

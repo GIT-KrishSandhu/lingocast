@@ -1,6 +1,6 @@
 # Implementation Status — LingoCast
 
-Last updated: Stage 0, Stage 1, Stage 2 (Audience Management), and Stage 3 (Audience Segmentation) Completed. Stage 4 (Campaign Planning) In Progress.
+Last updated: Stage 0, Stage 1, Stage 2 (Audience Management), Stage 3 (Audience Segmentation), and Stage 4 (Campaign Planning) Completed. Stage 5 (Communication Templates) Next.
 
 ## 1. Completed Work
 
@@ -42,17 +42,36 @@ Last updated: Stage 0, Stage 1, Stage 2 (Audience Management), and Stage 3 (Audi
   - Replaced `SegmentsShell` with `SegmentsManagement` at `/app/segments`.
   - Saved segment cards with live matching count badges, logical combinator chips, and edit/delete actions.
   - Interactive Segment Builder Dialog: rule rows with dynamic operator choices based on field type (numerical, boolean, string), Add/Remove condition buttons, AND/OR toggle group, and live Server-Side Preview evaluation showing matched contacts.
+
+### Stage 4: Campaign Planning, Assignments & Approvals (Task 06)
+- **Backend Models & State Machine:**
+  - `Campaign` model with `campaign_type` choices (`AWARENESS`, `EMERGENCY`, `EDUCATIONAL`, `ORGANIZATIONAL`), status lifecycle (`DRAFT`, `IN_REVIEW`, `APPROVED`, `REJECTED`, `SCHEDULED`, `RUNNING`, `COMPLETED`, `CANCELLED`), `starts_at`, `ends_at`, `objectives`, and audit timestamps.
+  - `CampaignSegment` through table linking campaigns to multiple saved `AudienceSegment` instances, enforcing same-tenant consistency.
+  - `CampaignAssignment` through table assigning staff memberships (Communication Specialists) to campaigns within the organization.
+  - Server-enforced lifecycle transitions:
+    - `submit_for_review`: DRAFT/REJECTED &rarr; IN_REVIEW (Org Admin or Campaign Manager).
+    - `approve_campaign`: IN_REVIEW &rarr; APPROVED (Org Admin only, prevents creator self-approval when another Org Admin exists).
+    - `reject_campaign`: IN_REVIEW &rarr; REJECTED (Org Admin only, requires mandatory feedback reason).
+    - Read visibility for Communication Specialists restricted strictly to campaigns assigned to them.
+- **Backend APIs (`/api/v1/campaigns/`):**
+  - Full CRUD endpoints with multi-field search, pagination, status filtering, category filtering, and ordering.
+  - Action endpoints: `submit/`, `approve/`, `reject/`, `assignments/`.
+- **Frontend UI & Components:**
+  - Replaced `CampaignsShell` with `CampaignManagement` at `/app/campaigns`.
+  - Card-based campaign list with category badges, status chips, timeline dates, and estimated audience reach calculated dynamically across assigned segments.
+  - Plan New Campaign dialog with segment multi-select cards showing matching contacts.
+  - Review & Approval modal for Organization Administrators with approval and rejection feedback mechanisms.
+  - Specialist Assignment modal for assigning staff members.
 - **Testing & Verification:**
-  - 20 backend pytest tests passing (5 segments + 4 audience + 11 auth/tenancy).
-  - 32 frontend vitest tests passing across 8 test suites.
+  - 28 backend pytest tests passing (8 campaigns + 5 segments + 4 audience + 11 auth/tenancy).
+  - 36 frontend vitest tests passing across 9 test suites.
   - TypeScript `tsc --noEmit` passing with 0 errors.
   - Vite production bundle passing with 0 errors.
 
 ## 2. Current Work
-- Completed Stage 3. Proceeding directly to **Stage 4 — Campaign Planning** (`06_CAMPAIGN_PLANNING_PROMPT.md`).
+- Completed Stage 4. Ready to proceed to **Stage 5 — Communication Templates** (`07_TEMPLATES_PROMPT.md`).
 
 ## 3. Pending Work (Milestone 1 Roadmap)
-- Stage 4: Campaign Planning (Campaign model, statuses, multi-segment target association, approval workflow).
 - Stage 5: Communication Templates (Reusable template library, placeholders, campaign content copy semantics).
 - Stage 6: Full-Stack Integration & M1 Acceptance.
 

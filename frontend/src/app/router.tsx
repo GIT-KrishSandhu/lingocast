@@ -7,7 +7,7 @@ import { RecipientRegisterForm } from '@/features/auth/RecipientRegisterForm';
 import { DashboardRouter } from '@/features/dashboard/DashboardRouter';
 import { AudienceManagement } from '@/features/audience/AudienceManagement';
 import { SegmentsManagement } from '@/features/segments/SegmentsManagement';
-import { CampaignsShell } from '@/features/campaigns/CampaignsShell';
+import { CampaignManagement } from '@/features/campaigns/CampaignManagement';
 import { TemplatesShell } from '@/features/templates/TemplatesShell';
 import { TeamShell } from '@/features/team/TeamShell';
 import { RecipientDashboard } from '@/features/recipient-portal/RecipientDashboard';
@@ -79,7 +79,7 @@ export const router = createBrowserRouter([
         path: 'campaigns',
         element: (
           <RoleGuard allowedRoles={['ORG_ADMIN', 'CAMPAIGN_MANAGER']}>
-            <CampaignsShell />
+            <CampaignManagement />
           </RoleGuard>
         ),
       },

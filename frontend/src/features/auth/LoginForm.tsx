@@ -1,0 +1,188 @@
+import React, { useState } from 'react';
+import {
+  Box,
+  TextField,
+  Button,
+  Typography,
+  Link as MuiLink,
+  Alert,
+  Divider,
+  Chip,
+  InputAdornment,
+  IconButton,
+} from '@mui/material';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { Link as RouterLink, useNavigate, useLocation } from 'react-router-dom';
+import { Eye, EyeOff, LogIn } from 'lucide-react';
+import { useAppDispatch, useAppSelector } from '@/app/hooks';
+import { loginThunk, clearAuthErrors } from './authSlice';
+import { LoginRequest } from '@/types/auth';
+
+const loginSchema = z.object({
+  email: z.string().min(1, 'Email is required').email('Invalid email address'),
+  password: z.string().min(1, 'Password is required'),
+});
+
+export const LoginForm: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { isLoading, error, fieldErrors } = useAppSelector((state) => state.auth);
+
+  const [showPassword, setShowPassword] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<LoginRequest>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+  });
+
+  const onSubmit = async (data: LoginRequest) => {
+    dispatch(clearAuthErrors());
+    const result = await dispatch(loginThunk(data));
+    if (loginThunk.fulfilled.match(result)) {
+      const payload = result.payload;
+      const from = (location.state as { from?: { pathname: string } })?.from?.pathname;
+
+      if (payload.actor_type === 'staff') {
+        navigate(from && from.startsWith('/app') ? from : '/app/dashboard');
+      } else {
+        navigate(from && from.startsWith('/portal') ? from : '/portal');
+      }
+    }
+  };
+
+  // Helper function to quickly populate demo credentials for testing all 4 personas
+  const setDemoCredentials = (email: string) => {
+    setValue('email', email);
+    setValue('password', 'Password123!');
+    dispatch(clearAuthErrors());
+  };
+
+  return (
+    <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <Typography variant="h5" component="h2" fontWeight={600} gutterBottom>
+        Sign in to your account
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+        Access your staff workspace or citizen recipient portal.
+      </Typography>
+
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
+
+      <TextField
+        margin="normal"
+        required
+        fullWidth
+        id="email"
+        label="Email Address"
+        autoComplete="email"
+        autoFocus
+        error={!!errors.email || !!fieldErrors?.email}
+        helperText={errors.email?.message || fieldErrors?.email?.[0]}
+        {...register('email')}
+      />
+
+      <TextField
+        margin="normal"
+        required
+        fullWidth
+        label="Password"
+        type={showPassword ? 'text' : 'password'}
+        id="password"
+        autoComplete="current-password"
+        error={!!errors.password || !!fieldErrors?.password}
+        helperText={errors.password?.message || fieldErrors?.password?.[0]}
+        {...register('password')}
+        InputProps={{
+          endAdornment: (
+            <InputAdornment position="end">
+              <IconButton
+                aria-label="toggle password visibility"
+                onClick={() => setShowPassword(!showPassword)}
+                edge="end"
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </IconButton>
+            </InputAdornment>
+          ),
+        }}
+      />
+
+      <Button
+        type="submit"
+        fullWidth
+        variant="contained"
+        size="large"
+        disabled={isLoading}
+        startIcon={<LogIn size={18} />}
+        sx={{ mt: 3, mb: 2 }}
+      >
+        {isLoading ? 'Signing in...' : 'Sign In'}
+      </Button>
+
+      <Box sx={{ textAlign: 'center', mt: 2 }}>
+        <Typography variant="body2" color="text.secondary">
+          Don't have an account?{' '}
+          <MuiLink component={RouterLink} to="/register" fontWeight={600} underline="hover">
+            Register as a public recipient
+          </MuiLink>
+        </Typography>
+      </Box>
+
+      {/* Development Quick Role Switcher for Testing */}
+      <Divider sx={{ my: 3 }}>
+        <Chip label="Quick Test Accounts" size="small" sx={{ fontSize: '0.75rem' }} />
+      </Divider>
+
+      <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1, textAlign: 'center' }}>
+        Click to test each approved persona:
+      </Typography>
+
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center' }}>
+        <Chip
+          label="Org Admin"
+          clickable
+          variant="outlined"
+          size="small"
+          onClick={() => setDemoCredentials('admin@example.org')}
+        />
+        <Chip
+          label="Campaign Manager"
+          clickable
+          variant="outlined"
+          size="small"
+          onClick={() => setDemoCredentials('manager@example.org')}
+        />
+        <Chip
+          label="Comm Specialist"
+          clickable
+          variant="outlined"
+          size="small"
+          onClick={() => setDemoCredentials('specialist@example.org')}
+        />
+        <Chip
+          label="Registered Recipient"
+          clickable
+          variant="outlined"
+          size="small"
+          onClick={() => setDemoCredentials('citizen@example.org')}
+        />
+      </Box>
+    </Box>
+  );
+};
+

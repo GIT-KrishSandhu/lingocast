@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 112" role="img" aria-labelledby="title desc">
+  <title id="title">LingoCast</title>
+  <desc id="desc">LingoCast multilingual communication platform logo.</desc>
+  <g transform="translate(4 4)">
+    <rect x="2" y="2" width="104" height="104" rx="27" fill="#FEF3E2"/>
+    <path d="M23 31c0-7 6-13 13-13h39c8 0 14 6 14 13v30c0 8-6 14-14 14H49L34 91V75h-1c-6 0-10-6-10-13V31Z" fill="#FFCB56" stroke="#2A1A0E" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M41 42v15m11-22v29m11-22v15" fill="none" stroke="#2A1A0E" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M79 37c5 4 8 9 8 15s-3 11-8 15" fill="none" stroke="#73A5CA" stroke-width="5.5" stroke-linecap="round"/>
+  </g>
+  <text x="128" y="72" fill="#2A1A0E" font-family="Arial, Helvetica, sans-serif" font-size="49" font-weight="700" letter-spacing="-1.8">LingoCast</text>
+</svg>

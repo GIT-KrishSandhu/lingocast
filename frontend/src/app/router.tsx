@@ -1,0 +1,141 @@
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { AuthLayout } from '@/layouts/AuthLayout';
+import { StaffLayout } from '@/layouts/StaffLayout';
+import { RecipientLayout } from '@/layouts/RecipientLayout';
+import { LoginForm } from '@/features/auth/LoginForm';
+import { RecipientRegisterForm } from '@/features/auth/RecipientRegisterForm';
+import { DashboardRouter } from '@/features/dashboard/DashboardRouter';
+import { AudienceShell } from '@/features/audience/AudienceShell';
+import { SegmentsShell } from '@/features/segments/SegmentsShell';
+import { CampaignsShell } from '@/features/campaigns/CampaignsShell';
+import { TemplatesShell } from '@/features/templates/TemplatesShell';
+import { TeamShell } from '@/features/team/TeamShell';
+import { RecipientDashboard } from '@/features/recipient-portal/RecipientDashboard';
+import { ChannelDiscoveryShell } from '@/features/recipient-portal/ChannelDiscoveryShell';
+import { CommunicationsShell } from '@/features/recipient-portal/CommunicationsShell';
+import { ProfileShell } from '@/features/recipient-portal/ProfileShell';
+import { StaffGuard, RecipientGuard, RoleGuard, PublicOnlyGuard } from '@/permissions/guards';
+
+export const router = createBrowserRouter([
+  // Root Redirect
+  {
+    path: '/',
+    element: <Navigate to="/login" replace />,
+  },
+
+  // Public Auth Routes
+  {
+    element: (
+      <PublicOnlyGuard>
+        <AuthLayout />
+      </PublicOnlyGuard>
+    ),
+    children: [
+      {
+        path: '/login',
+        element: <LoginForm />,
+      },
+      {
+        path: '/register',
+        element: <RecipientRegisterForm />,
+      },
+    ],
+  },
+
+  // Staff Workspace Routes
+  {
+    path: '/app',
+    element: (
+      <StaffGuard>
+        <StaffLayout />
+      </StaffGuard>
+    ),
+    children: [
+      {
+        index: true,
+        element: <Navigate to="/app/dashboard" replace />,
+      },
+      {
+        path: 'dashboard',
+        element: <DashboardRouter />,
+      },
+      {
+        path: 'audience',
+        element: (
+          <RoleGuard allowedRoles={['ORG_ADMIN', 'CAMPAIGN_MANAGER']}>
+            <AudienceShell />
+          </RoleGuard>
+        ),
+      },
+      {
+        path: 'segments',
+        element: (
+          <RoleGuard allowedRoles={['ORG_ADMIN', 'CAMPAIGN_MANAGER']}>
+            <SegmentsShell />
+          </RoleGuard>
+        ),
+      },
+      {
+        path: 'campaigns',
+        element: (
+          <RoleGuard allowedRoles={['ORG_ADMIN', 'CAMPAIGN_MANAGER']}>
+            <CampaignsShell />
+          </RoleGuard>
+        ),
+      },
+      {
+        path: 'templates',
+        element: (
+          <RoleGuard
+            allowedRoles={['ORG_ADMIN', 'CAMPAIGN_MANAGER', 'COMMUNICATION_SPECIALIST']}
+          >
+            <TemplatesShell />
+          </RoleGuard>
+        ),
+      },
+      {
+        path: 'team',
+        element: (
+          <RoleGuard allowedRoles={['ORG_ADMIN']}>
+            <TeamShell />
+          </RoleGuard>
+        ),
+      },
+    ],
+  },
+
+  // Recipient Portal Routes
+  {
+    path: '/portal',
+    element: (
+      <RecipientGuard>
+        <RecipientLayout />
+      </RecipientGuard>
+    ),
+    children: [
+      {
+        index: true,
+        element: <RecipientDashboard />,
+      },
+      {
+        path: 'channels',
+        element: <ChannelDiscoveryShell />,
+      },
+      {
+        path: 'communications',
+        element: <CommunicationsShell />,
+      },
+      {
+        path: 'profile',
+        element: <ProfileShell />,
+      },
+    ],
+  },
+
+  // Catch-all
+  {
+    path: '*',
+    element: <Navigate to="/login" replace />,
+  },
+]);
+

@@ -1,34 +1,35 @@
 # Next Steps — LingoCast
 
-## Current Stage: Stage 5 — Reusable Communication Templates (Full Stack)
-Prompt: `06_ANTIGRAVITY_PROMPTS/07_TEMPLATES_PROMPT.md`
+## Status: Milestone 1 Completed & Verified (100%)
 
-### Implementation Steps
-1. **Backend Models (`backend/apps/templates/models.py`):**
-   - Create `CommunicationTemplate` model:
-     - `id (UUID PK)`
-     - `organization (FK Organization)`
-     - `name (CharField)`
-     - `description (TextField blank)`
-     - `category (CharField)`: choices matching campaign categories (`AWARENESS`, `EMERGENCY`, `EDUCATIONAL`, `ORGANIZATIONAL`).
-     - `channel_types (JSONField or Array)`: allowed channels (Email, SMS, WhatsApp, Web, Push).
-     - `subject (CharField blank)`
-     - `body_template (TextField)`: template text with placeholders (e.g. `{{ recipient_name }}`, `{{ organization_name }}`, `{{ campaign_title }}`).
-     - `placeholders (JSONField)`: extracted or validated list of required/optional dynamic variables.
-     - `created_by (FK StaffUser)`
-     - `created_at`, `updated_at`.
-   - Tenant scoping: unique constraint on `(organization, name)`.
-2. **Backend APIs (`backend/apps/templates/views.py`):**
-   - Endpoints:
-     - `GET/POST /api/v1/templates/`
-     - `GET/PATCH/DELETE /api/v1/templates/<id>/`
-     - `POST /api/v1/templates/<id>/render-preview/`: accepts test context data and renders the interpolated template text.
-   - Permissions:
-     - All staff roles (`ORG_ADMIN`, `CAMPAIGN_MANAGER`, `COMMUNICATION_SPECIALIST`) can view and manage templates.
-3. **Frontend Template Management UI (`frontend/src/features/templates/`):**
-   - Replace `TemplatesShell` with `TemplateManagement.tsx`.
-   - Grid / card display of communication templates categorized by type and channel.
-   - Template editor with placeholder chips and live preview tab.
-4. **Testing:**
-   - Pytest tests for template validation, placeholder rendering, permissions, and tenant isolation.
-   - Vitest frontend tests for template listing and editing.
+All Milestone 1 workstreams, models, APIs, frontend modules, and acceptance tests have been fully executed, verified against live PostgreSQL, and committed to source control.
+
+---
+
+## Upcoming: Milestone 2 — AI Content Generation & Multilingual Communication Engine (Weeks 3–4)
+
+### Entry Point & Scope (per Master Context & Requirements)
+Milestone 2 introduces the stateless FastAPI AI processing microservice, integrated with the existing Django core application via Celery workers and Redis broker.
+
+### Planned Milestone 2 Execution Sequence:
+1. **FastAPI AI Microservice Setup (`ai_service/`):**
+   - Lightweight, stateless FastAPI service architecture.
+   - Internal service token authentication between Django/Celery and FastAPI.
+   - Mock LLM / Gemini API client integration layer.
+2. **AI Task Queue & Worker Pipeline (Django + Celery + Redis):**
+   - Django `AITask` lifecycle model (`QUEUED`, `PROCESSING`, `COMPLETED`, `FAILED`).
+   - Celery async worker calling FastAPI endpoints and persisting results back to Django `CampaignContent`.
+   - Polling endpoint `/api/v1/ai-tasks/<id>/status/` with frontend progress display.
+3. **Multilingual Generation & Indian Language Translation:**
+   - Multi-channel content generation (Email, SMS, WhatsApp, Web, Push).
+   - Translation engine targeting major Indian languages (Hindi, Tamil, Telugu, Bengali, Marathi, etc.).
+   - Tone, urgency, and audience-demographic adaptation (e.g. simplified phrasing for specific age/education segments).
+4. **Content Validation, Sentiment Analysis & Safety Filters:**
+   - Pre-dispatch automated content validation (length checks per channel, character encodings, prohibited keywords, sentiment analysis).
+5. **Campaign Content Review UI:**
+   - Communication Specialist & Campaign Manager UI for inspecting, regenerating, and manually tweaking multilingual AI variants before final campaign approval.
+
+### Prerequisites for Milestone 2 Kickoff:
+- Project owner sign-off on the Milestone 1 Acceptance Report.
+- Confirmation of Redis container activation in Docker Compose.
+- Selection/configuration of LLM API key / provider (e.g. Google Gemini API free/developer tier).

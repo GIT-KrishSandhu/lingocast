@@ -65,6 +65,10 @@ Status labels: **APPROVED** = explicitly selected by project owner; **FINALIZED 
 | IDs and timestamps | UUID primary keys; timezone-aware UTC timestamps | Stable identifiers and consistent cross-service behavior. |
 | Soft deletion | Deactivate business records where history matters; preserve delivery/engagement/feedback audit records | Avoid destructive loss of communication history. |
 
+| Template Placeholders | Strict whitelist: `recipient_name`, `organization_name`, `campaign_title`, `preferred_language`, `state`, `city`, `date`, `contact_info`. Arbitrary token evaluation rejected with 400 Bad Request. | Prevents template injection vulnerabilities while covering all required personalization fields. |
+| Template Copy Semantics | `CampaignContent` model has no `template_id` FK. Template selection creates `CampaignTemplate` audit link and clones current subject/body into independent `CampaignContent`. Source template updates do not mutate campaign content. | Strictly fulfills approved architecture and prevents accidental content corruption during active campaigns. |
+| Communication Specialist Access | Communication Specialists have organization-wide read/write access to reusable templates, but can only view and prepare campaign-specific content for campaigns to which they are explicitly assigned via `CampaignAssignment`. | Adheres strictly to persona boundary and operational separation of duties. |
+
 ## C. Deferred — deliberately not decided here
 - Hosting provider and exact free-tier deployment topology: verify current limits before selecting.
 - Real communication providers/credentials and production sending: outside simulated initial phase.

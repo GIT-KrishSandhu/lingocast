@@ -22,8 +22,8 @@ export const ChannelDiscoveryShell: React.FC = () => {
 
       <Box sx={{ mt: 3, p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px solid #e2e8f0' }}>
         <Typography variant="caption" color="text.secondary">
-          <strong>Channel Access Model:</strong> Public publishing channels can be subscribed to freely. Private
-          or restricted institutional channels require an invitation token issued to your verified email address.
+          <strong>Channel Access:</strong> Public channels can be subscribed to freely. Private channels
+          require an invitation issued to your verified email address.
         </Typography>
       </Box>
     </Box>

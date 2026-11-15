@@ -520,7 +520,7 @@ export const AudienceManagement: React.FC = () => {
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Phone" placeholder="+91..." {...register('phone')} />
+                <TextField fullWidth label="Phone" placeholder="+91..." InputLabelProps={{ shrink: true }} {...register('phone')} />
               </Grid>
 
               <Grid item xs={12} sm={4}>

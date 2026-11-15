@@ -58,7 +58,7 @@ export const AdminDashboard: React.FC = () => {
                 0
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                Awaiting Milestone 1 data import
+                Registered contacts in database
               </Typography>
             </CardContent>
           </Card>
@@ -131,8 +131,8 @@ export const AdminDashboard: React.FC = () => {
                 Campaign Approval Gate
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Per the approved decision register, Campaign Managers submit campaigns for review. As
-                Organization Administrator, your approval is required before campaigns can be scheduled or distributed.
+                Campaign Managers submit campaigns for review. As Organization Administrator, your review and
+                approval are required before campaigns can be scheduled or distributed.
               </Typography>
               <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px dashed #cbd5e1', textAlign: 'center' }}>
                 <CheckCircle size={32} color="#94a3b8" style={{ marginBottom: 8 }} />
@@ -181,6 +181,15 @@ export const AdminDashboard: React.FC = () => {
                   onClick={() => navigate('/app/templates')}
                 >
                   Manage Organization Templates Library
+                </Button>
+                <Button
+                  variant="outlined"
+                  fullWidth
+                  sx={{ justifyContent: 'flex-start', py: 1 }}
+                  startIcon={<UserCog size={18} />}
+                  onClick={() => navigate('/app/team')}
+                >
+                  Manage Team Members & Access Roles
                 </Button>
               </Box>
             </CardContent>

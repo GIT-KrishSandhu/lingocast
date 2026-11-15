@@ -9,7 +9,7 @@ import { AudienceManagement } from '@/features/audience/AudienceManagement';
 import { SegmentsManagement } from '@/features/segments/SegmentsManagement';
 import { CampaignManagement } from '@/features/campaigns/CampaignManagement';
 import { TemplateManagement } from '@/features/templates/TemplateManagement';
-import { TeamShell } from '@/features/team/TeamShell';
+import { TeamManagement } from '@/features/team/TeamManagement';
 import { RecipientDashboard } from '@/features/recipient-portal/RecipientDashboard';
 import { ChannelDiscoveryShell } from '@/features/recipient-portal/ChannelDiscoveryShell';
 import { CommunicationsShell } from '@/features/recipient-portal/CommunicationsShell';
@@ -97,7 +97,7 @@ export const router = createBrowserRouter([
         path: 'team',
         element: (
           <RoleGuard allowedRoles={['ORG_ADMIN']}>
-            <TeamShell />
+            <TeamManagement />
           </RoleGuard>
         ),
       },

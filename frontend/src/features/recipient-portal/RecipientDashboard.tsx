@@ -24,10 +24,10 @@ export const RecipientDashboard: React.FC = () => {
           <ShieldCheck size={24} color="#2A1A0E" />
           <Box sx={{ flex: 1 }}>
             <Typography variant="subtitle2" fontWeight={600}>
-              Global Citizen Identity
+              Unified Citizen Account
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Your recipient account operates across government departments, universities, and healthcare agencies without requiring multiple logins.
+              Your account receives verified public notices and emergency communications in your preferred language.
             </Typography>
           </Box>
           <Chip

@@ -131,7 +131,7 @@ export const ManagerDashboard: React.FC = () => {
                 Campaign Planning Pipeline
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Follow the approved lifecycle: DRAFT &rarr; IN_REVIEW &rarr; APPROVED &rarr; SCHEDULED/RUNNING &rarr; COMPLETED.
+                Campaign lifecycle workflow: Draft &rarr; In Review &rarr; Approved &rarr; Scheduled/Running &rarr; Completed.
               </Typography>
               <Button
                 variant="outlined"

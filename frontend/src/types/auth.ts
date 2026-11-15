@@ -88,3 +88,22 @@ export interface SelectActiveOrgResponse {
   active_organization: ActiveOrganizationContext;
 }
 
+export interface StaffMemberDetail {
+  id: string;
+  membership_id: string;
+  email: string;
+  full_name: string;
+  is_active: boolean;
+  role: StaffRole;
+  status: MembershipStatus;
+  created_at: string;
+}
+
+export interface ProvisionStaffRequest {
+  email: string;
+  full_name: string;
+  role: StaffRole;
+  password?: string;
+}
+
+

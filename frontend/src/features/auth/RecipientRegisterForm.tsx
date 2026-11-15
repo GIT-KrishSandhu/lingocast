@@ -112,6 +112,7 @@ export const RecipientRegisterForm: React.FC = () => {
         label="Full Name"
         autoComplete="name"
         autoFocus
+        InputLabelProps={{ shrink: true }}
         error={!!errors.full_name || !!fieldErrors?.full_name}
         helperText={errors.full_name?.message || fieldErrors?.full_name?.[0]}
         {...register('full_name')}
@@ -124,6 +125,7 @@ export const RecipientRegisterForm: React.FC = () => {
         id="email"
         label="Email Address"
         autoComplete="email"
+        InputLabelProps={{ shrink: true }}
         error={!!errors.email || !!fieldErrors?.email}
         helperText={errors.email?.message || fieldErrors?.email?.[0]}
         {...register('email')}
@@ -136,6 +138,7 @@ export const RecipientRegisterForm: React.FC = () => {
         label="Phone Number (Optional)"
         placeholder="+91..."
         autoComplete="tel"
+        InputLabelProps={{ shrink: true }}
         error={!!errors.phone || !!fieldErrors?.phone}
         helperText={errors.phone?.message || fieldErrors?.phone?.[0]}
         {...register('phone')}
@@ -149,6 +152,7 @@ export const RecipientRegisterForm: React.FC = () => {
         id="preferred_language"
         label="Preferred Language"
         defaultValue="English"
+        InputLabelProps={{ shrink: true }}
         error={!!errors.preferred_language || !!fieldErrors?.preferred_language}
         helperText={errors.preferred_language?.message || fieldErrors?.preferred_language?.[0]}
         {...register('preferred_language')}
@@ -168,6 +172,7 @@ export const RecipientRegisterForm: React.FC = () => {
         type={showPassword ? 'text' : 'password'}
         id="password"
         autoComplete="new-password"
+        InputLabelProps={{ shrink: true }}
         error={!!errors.password || !!fieldErrors?.password}
         helperText={errors.password?.message || fieldErrors?.password?.[0]}
         {...register('password')}
@@ -193,6 +198,7 @@ export const RecipientRegisterForm: React.FC = () => {
         label="Confirm Password"
         type={showPassword ? 'text' : 'password'}
         id="confirmPassword"
+        InputLabelProps={{ shrink: true }}
         error={!!errors.confirmPassword}
         helperText={errors.confirmPassword?.message}
         {...register('confirmPassword')}

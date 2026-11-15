@@ -1,18 +1,30 @@
 import { apiClient } from './client';
+import { StaffMemberDetail, ProvisionStaffRequest, StaffRole, MembershipStatus } from '@/types/auth';
 
-export interface StaffMembership {
-  id: string;
-  user_id: string;
-  email: string;
-  full_name: string;
-  role: 'ORG_ADMIN' | 'CAMPAIGN_MANAGER' | 'COMMUNICATION_SPECIALIST';
-  status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
-}
+export type StaffMembership = StaffMemberDetail;
 
 export const organizationsApi = {
-  listStaff: async (orgId: string): Promise<StaffMembership[]> => {
-    const response = await apiClient.get<StaffMembership[]>(`/organizations/${orgId}/staff/`);
+  listStaff: async (orgId: string): Promise<StaffMemberDetail[]> => {
+    const response = await apiClient.get<StaffMemberDetail[]>(`/organizations/${orgId}/staff/`);
+    return response.data;
+  },
+
+  provisionStaff: async (orgId: string, data: ProvisionStaffRequest): Promise<StaffMemberDetail> => {
+    const response = await apiClient.post<StaffMemberDetail>(`/organizations/${orgId}/staff/`, data);
+    return response.data;
+  },
+
+  updateStaff: async (
+    orgId: string,
+    membershipId: string,
+    data: { role?: StaffRole; status?: MembershipStatus }
+  ): Promise<StaffMemberDetail> => {
+    const response = await apiClient.patch<StaffMemberDetail>(
+      `/organizations/${orgId}/staff/${membershipId}/`,
+      data
+    );
     return response.data;
   },
 };
+
 

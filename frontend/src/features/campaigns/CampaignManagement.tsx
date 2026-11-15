@@ -896,7 +896,7 @@ export const CampaignManagement: React.FC = () => {
         </DialogTitle>
         <DialogContent dividers>
           <Alert severity="info" sx={{ mb: 3 }}>
-            <strong>Campaign Content Copy Architecture:</strong> Selecting a reusable template copies its content into an independent campaign-specific record. Later changes to the template library will not affect this campaign.
+            <strong>Template Copy:</strong> Selecting a reusable template creates an independent copy for this campaign. Later changes to the template in the library will not alter this campaign's content.
           </Alert>
 
           {contentActionMessage && (

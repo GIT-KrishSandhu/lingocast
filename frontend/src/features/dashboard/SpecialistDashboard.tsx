@@ -27,9 +27,8 @@ export const SpecialistDashboard: React.FC = () => {
       />
 
       <Alert severity="info" sx={{ mb: 3 }}>
-        <strong>Persona Boundary:</strong> As a Communication Specialist, you can create and curate reusable
-        templates and prepare content for campaigns assigned to you. Campaign approval and distribution are handled
-        by Administrators and Campaign Managers.
+        As a Communication Specialist, you can create and curate reusable templates and prepare content for
+        campaigns assigned to you. Campaign approval and scheduling are managed by Administrators and Campaign Managers.
       </Alert>
 
       <Grid container spacing={3} sx={{ mb: 4 }}>
@@ -95,11 +94,11 @@ export const SpecialistDashboard: React.FC = () => {
       <Card>
         <CardContent>
           <Typography variant="h6" gutterBottom fontWeight={600}>
-            Content Independence Rule
+            Template Library Integration
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Per the approved architecture: Selecting a reusable template copies content to campaign-specific
-            content. Subsequent edits to the template will never overwrite live campaign content.
+            Selecting a reusable template creates an independent copy for your campaign. Subsequent edits to the
+            template library will not alter your campaign content.
           </Typography>
           <Button
             variant="outlined"

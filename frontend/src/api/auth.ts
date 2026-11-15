@@ -9,6 +9,8 @@ import {
   OrganizationSummary,
   SelectActiveOrgRequest,
   SelectActiveOrgResponse,
+  StaffUser,
+  RecipientUser,
 } from '@/types/auth';
 
 export const authApi = {
@@ -34,6 +36,18 @@ export const authApi = {
 
   getMe: async (): Promise<MeResponse> => {
     const response = await apiClient.get<MeResponse>('/me/');
+    return response.data;
+  },
+
+  updateProfile: async (data: {
+    full_name?: string;
+    phone?: string;
+    preferred_language?: string;
+  }): Promise<{ actor_type: string; user: StaffUser | RecipientUser }> => {
+    const response = await apiClient.patch<{ actor_type: string; user: StaffUser | RecipientUser }>(
+      '/me/',
+      data
+    );
     return response.data;
   },
 

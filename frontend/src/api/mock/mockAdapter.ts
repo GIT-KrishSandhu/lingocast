@@ -9,7 +9,7 @@ import { LoginResponse, MeResponse, RegisterRecipientRequest, SelectActiveOrgRes
 export function setupMockAdapter(axiosInstance: AxiosInstance) {
   // eslint-disable-next-line no-console
   console.warn(
-    '[DEV MOCK API ACTIVE] Using isolated in-memory mock adapter for Milestone 1 frontend foundation development. Production endpoints are not live.'
+    '[DEV MOCK API ACTIVE] Using isolated in-memory mock adapter for development testing.'
   );
 
   let mockActiveOrgId = 'org-health-001';
@@ -286,6 +286,107 @@ export function setupMockAdapter(axiosInstance: AxiosInstance) {
       return Promise.reject({
         isMock: true,
         response: { status: 200, statusText: 'OK', headers: {}, config, data: res } as AxiosResponse,
+      });
+    }
+
+    // GET /organizations/:id/staff/
+    if (url.includes('/organizations/') && url.endsWith('/staff/') && method === 'get') {
+      const mockStaffList = [
+        {
+          id: 'usr-admin-01',
+          membership_id: 'mem-admin-01',
+          email: 'admin@example.org',
+          full_name: 'Dr. Anita Roy',
+          is_active: true,
+          role: 'ORG_ADMIN',
+          status: 'ACTIVE',
+          created_at: '2026-01-15T10:00:00Z',
+        },
+        {
+          id: 'usr-manager-02',
+          membership_id: 'mem-mgr-01',
+          email: 'manager@example.org',
+          full_name: 'Rajesh Sharma',
+          is_active: true,
+          role: 'CAMPAIGN_MANAGER',
+          status: 'ACTIVE',
+          created_at: '2026-01-16T11:30:00Z',
+        },
+        {
+          id: 'usr-specialist-03',
+          membership_id: 'mem-spec-01',
+          email: 'specialist@example.org',
+          full_name: 'Priya Patel',
+          is_active: true,
+          role: 'COMMUNICATION_SPECIALIST',
+          status: 'ACTIVE',
+          created_at: '2026-01-17T09:15:00Z',
+        },
+      ];
+      return Promise.reject({
+        isMock: true,
+        response: { status: 200, statusText: 'OK', headers: {}, config, data: mockStaffList } as AxiosResponse,
+      });
+    }
+
+    // POST /organizations/:id/staff/
+    if (url.includes('/organizations/') && url.endsWith('/staff/') && method === 'post') {
+      const data = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+      const createdStaff = {
+        id: `usr-${Date.now()}`,
+        membership_id: `mem-${Date.now()}`,
+        email: data?.email || 'newstaff@example.org',
+        full_name: data?.full_name || 'New Staff',
+        is_active: true,
+        role: data?.role || 'CAMPAIGN_MANAGER',
+        status: 'ACTIVE',
+        created_at: new Date().toISOString(),
+      };
+      return Promise.reject({
+        isMock: true,
+        response: { status: 201, statusText: 'Created', headers: {}, config, data: createdStaff } as AxiosResponse,
+      });
+    }
+
+    // PATCH /organizations/:id/staff/:membershipId/
+    if (url.includes('/organizations/') && url.includes('/staff/') && method === 'patch') {
+      const data = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+      const updatedStaff = {
+        id: 'usr-manager-02',
+        membership_id: 'mem-mgr-01',
+        email: 'manager@example.org',
+        full_name: 'Rajesh Sharma',
+        is_active: true,
+        role: data?.role || 'CAMPAIGN_MANAGER',
+        status: data?.status || 'ACTIVE',
+        created_at: '2026-01-16T11:30:00Z',
+      };
+      return Promise.reject({
+        isMock: true,
+        response: { status: 200, statusText: 'OK', headers: {}, config, data: updatedStaff } as AxiosResponse,
+      });
+    }
+
+    // PATCH /me/
+    if (url.endsWith('/me/') && method === 'patch') {
+      const data = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+      const targetUser = { ...dynamicRecipients[0].user };
+      if (data?.full_name) targetUser.full_name = data.full_name;
+      if (data?.phone !== undefined) targetUser.phone = data.phone;
+      if (data?.preferred_language) targetUser.preferred_language = data.preferred_language;
+
+      return Promise.reject({
+        isMock: true,
+        response: {
+          status: 200,
+          statusText: 'OK',
+          headers: {},
+          config,
+          data: {
+            actor_type: 'recipient',
+            user: targetUser,
+          },
+        } as AxiosResponse,
       });
     }
 

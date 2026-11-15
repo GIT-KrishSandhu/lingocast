@@ -8,5 +8,6 @@ urlpatterns = [
     path('token/verify/', TokenVerifyView.as_view(), name='token_verify'),
     path('register/', RecipientRegisterView.as_view(), name='recipient_register'),
     path('logout/', LogoutView.as_view(), name='logout'),
+    path('me/', MeView.as_view(), name='auth_me'),
 ]
 

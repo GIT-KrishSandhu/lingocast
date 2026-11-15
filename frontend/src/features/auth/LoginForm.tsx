@@ -61,10 +61,10 @@ export const LoginForm: React.FC = () => {
     }
   };
 
-  // Helper function to quickly populate demo credentials for testing all 4 personas
+  // Helper function to quickly populate demo credentials for testing
   const setDemoCredentials = (email: string) => {
-    setValue('email', email);
-    setValue('password', 'Password123!');
+    setValue('email', email, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
+    setValue('password', 'Password123!', { shouldValidate: true, shouldDirty: true, shouldTouch: true });
     dispatch(clearAuthErrors());
   };
 
@@ -91,6 +91,8 @@ export const LoginForm: React.FC = () => {
         label="Email Address"
         autoComplete="email"
         autoFocus
+        InputLabelProps={{ shrink: true }}
+        placeholder="e.g. name@example.org"
         error={!!errors.email || !!fieldErrors?.email}
         helperText={errors.email?.message || fieldErrors?.email?.[0]}
         {...register('email')}
@@ -104,6 +106,8 @@ export const LoginForm: React.FC = () => {
         type={showPassword ? 'text' : 'password'}
         id="password"
         autoComplete="current-password"
+        InputLabelProps={{ shrink: true }}
+        placeholder="Enter your password"
         error={!!errors.password || !!fieldErrors?.password}
         helperText={errors.password?.message || fieldErrors?.password?.[0]}
         {...register('password')}
@@ -138,18 +142,18 @@ export const LoginForm: React.FC = () => {
         <Typography variant="body2" color="text.secondary">
           Don't have an account?{' '}
           <MuiLink component={RouterLink} to="/register" fontWeight={600} underline="hover">
-            Register as a public recipient
+            Register as a recipient
           </MuiLink>
         </Typography>
       </Box>
 
-      {/* Development Quick Role Switcher for Testing */}
+      {/* Quick Demo Credentials */}
       <Divider sx={{ my: 3 }}>
-        <Chip label="Quick Test Accounts" size="small" sx={{ fontSize: '0.75rem' }} />
+        <Chip label="Demo Profiles" size="small" sx={{ fontSize: '0.75rem' }} />
       </Divider>
 
       <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1, textAlign: 'center' }}>
-        Click to test each approved persona:
+        Quick Demo Sign In:
       </Typography>
 
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center' }}>

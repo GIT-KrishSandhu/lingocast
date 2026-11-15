@@ -162,6 +162,9 @@ export const authSlice = createSlice({
       state.error = null;
       state.fieldErrors = null;
     },
+    updateUser: (state, action: PayloadAction<StaffUser | RecipientUser>) => {
+      state.user = action.payload;
+    },
     forceLogout: (state) => {
       state.isAuthenticated = false;
       state.actorType = null;
@@ -300,6 +303,6 @@ export const authSlice = createSlice({
   },
 });
 
-export const { clearAuthErrors, forceLogout } = authSlice.actions;
+export const { clearAuthErrors, updateUser, forceLogout } = authSlice.actions;
 export default authSlice.reducer;
 

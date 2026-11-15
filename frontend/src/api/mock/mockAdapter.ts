@@ -1,6 +1,6 @@
-import { AxiosInstance, InternalAxiosRequestConfig, AxiosResponse } from 'axios';
+import type { AxiosInstance, InternalAxiosRequestConfig, AxiosResponse } from 'axios';
 import { MOCK_USERS, MOCK_ORGANIZATIONS } from './mockData';
-import { LoginResponse, MeResponse, RegisterRecipientRequest, SelectActiveOrgResponse } from '@/types/auth';
+import type { LoginResponse, MeResponse, RegisterRecipientRequest, SelectActiveOrgResponse } from '@/types/auth';
 
 /**
  * Isolated development-only mock adapter.

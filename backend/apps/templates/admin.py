@@ -6,3 +6,4 @@ class CommunicationTemplateAdmin(admin.ModelAdmin):
     list_display = ('name', 'organization', 'category', 'language', 'is_active', 'created_at')
     search_fields = ('name', 'subject', 'body_template')
     list_filter = ('organization', 'category', 'language', 'is_active')
+

@@ -12,3 +12,4 @@ class RecipientAdmin(admin.ModelAdmin):
     list_display = ('email', 'full_name', 'phone', 'preferred_language', 'is_active', 'created_at')
     search_fields = ('email', 'full_name', 'phone')
     list_filter = ('preferred_language', 'is_active')
+

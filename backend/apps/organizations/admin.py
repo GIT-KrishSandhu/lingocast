@@ -12,3 +12,4 @@ class OrganizationMembershipAdmin(admin.ModelAdmin):
     list_display = ('staff_user', 'organization', 'role', 'status', 'created_at')
     search_fields = ('staff_user__email', 'staff_user__full_name', 'organization__name')
     list_filter = ('role', 'status')
+

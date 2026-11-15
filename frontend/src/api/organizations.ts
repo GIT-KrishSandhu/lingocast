@@ -1,5 +1,5 @@
 import { apiClient } from './client';
-import type { StaffMemberDetail, ProvisionStaffRequest, StaffRole, MembershipStatus } from '@/types/auth';
+import { StaffMemberDetail, ProvisionStaffRequest, StaffRole, MembershipStatus } from '@/types/auth';
 
 export type StaffMembership = StaffMemberDetail;
 

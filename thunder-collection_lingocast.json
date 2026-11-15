@@ -1,0 +1,106 @@
+{
+  "clientName": "Thunder Client",
+  "collectionName": "LingoCast Core Backend Tests",
+  "collectionId": "e683f335-e74a-4857-a2eb-46cc7eb45dc0",
+  "dateExported": "2026-11-15",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "73488487-0363-45af-830e-cb1300ff21a5",
+      "colId": "",
+      "containerId": "",
+      "name": "1. Render Live Template Preview",
+      "url": "http://127.0.0.1:8000/api/v1/templates/render-preview/",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzk0ODMwOTIzLCJpYXQiOjE3OTQ3NDQ1MjMsImp0aSI6ImY0NWZmN2EwZDRmODQyZjI5NjZjODkyNDI1MzE5OGE1IiwidXNlcl9pZCI6ImM3YjlkMGZkLTkyZmItNDU4MC05MDMwLTk5ZTQzY2QzNzdlZiIsImFjdG9yX3R5cGUiOiJzdGFmZiJ9.SPdaVL8VnMRChzawvdtClBuVngwbUDqLJXh47qGIgbE"
+        },
+        {
+          "name": "X-Organization-ID",
+          "value": "73b37be9-3f73-4c25-bde1-e940568cecc8"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"subject\": \"Notice from {{ organization_name }}\",\n  \"body_template\": \"Hi {{ recipient_name }},\\n\\nWe are organizing a clothes drive, and we need your help. Please donate your old clothes to {{ organization_name }} at {{ city }}.\\n\\nThank you.\",\n  \"sample_context\": {\n    \"recipient_name\": \"Aarav Sharma\",\n    \"organization_name\": \"State Health Department\",\n    \"city\": \"Mumbai\"\n  }\n}"
+      }
+    },
+    {
+      "_id": "eb74a3d2-a94d-48af-80d3-16f0ccc277d6",
+      "colId": "",
+      "containerId": "",
+      "name": "2. Create Reusable Template",
+      "url": "http://127.0.0.1:8000/api/v1/templates/",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzk0ODMwOTIzLCJpYXQiOjE3OTQ3NDQ1MjMsImp0aSI6ImY0NWZmN2EwZDRmODQyZjI5NjZjODkyNDI1MzE5OGE1IiwidXNlcl9pZCI6ImM3YjlkMGZkLTkyZmItNDU4MC05MDMwLTk5ZTQzY2QzNzdlZiIsImFjdG9yX3R5cGUiOiJzdGFmZiJ9.SPdaVL8VnMRChzawvdtClBuVngwbUDqLJXh47qGIgbE"
+        },
+        {
+          "name": "X-Organization-ID",
+          "value": "73b37be9-3f73-4c25-bde1-e940568cecc8"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Community Health Outreach Notice\",\n  \"description\": \"General public health advisory notice\",\n  \"category\": \"AWARENESS\",\n  \"channel_types\": [\n    \"EMAIL\",\n    \"SMS\",\n    \"WHATSAPP\"\n  ],\n  \"language\": \"English\",\n  \"subject\": \"Update from {{ organization_name }}\",\n  \"body_template\": \"Hello {{ recipient_name }},\\n\\n{{ organization_name }} is conducting a health drive in {{ city }}, {{ state }}.\\nContact {{ contact_info }} for details.\"\n}"
+      }
+    },
+    {
+      "_id": "34fc6097-ed77-4512-985e-89c1accdf3ef",
+      "colId": "",
+      "containerId": "",
+      "name": "3. Create New Campaign (Draft)",
+      "url": "http://127.0.0.1:8000/api/v1/campaigns/",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzk0ODMwOTIzLCJpYXQiOjE3OTQ3NDQ1MjMsImp0aSI6ImY0NWZmN2EwZDRmODQyZjI5NjZjODkyNDI1MzE5OGE1IiwidXNlcl9pZCI6ImM3YjlkMGZkLTkyZmItNDU4MC05MDMwLTk5ZTQzY2QzNzdlZiIsImFjdG9yX3R5cGUiOiJzdGFmZiJ9.SPdaVL8VnMRChzawvdtClBuVngwbUDqLJXh47qGIgbE"
+        },
+        {
+          "name": "X-Organization-ID",
+          "value": "73b37be9-3f73-4c25-bde1-e940568cecc8"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"title\": \"Winter Clothes Drive 2026\",\n  \"description\": \"Donate your old clothes to the needy!\",\n  \"campaign_type\": \"AWARENESS\",\n  \"objectives\": \"Collect and distribute 1,000+ warm clothing items.\",\n  \"starts_at\": \"2026-12-01T09:00:00Z\",\n  \"ends_at\": \"2026-12-25T18:00:00Z\",\n  \"segment_ids\": []\n}"
+      }
+    },
+    {
+      "_id": "3e2aa9f1-775f-4602-aed8-6c54067f9c5b",
+      "colId": "",
+      "containerId": "",
+      "name": "4. Approve Campaign (Admin Gate)",
+      "url": "http://127.0.0.1:8000/api/v1/campaigns/13faef80-9db6-4434-9472-8dfe7601e6a3/approve/",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzk0ODMwOTIzLCJpYXQiOjE3OTQ3NDQ1MjMsImp0aSI6ImY0NWZmN2EwZDRmODQyZjI5NjZjODkyNDI1MzE5OGE1IiwidXNlcl9pZCI6ImM3YjlkMGZkLTkyZmItNDU4MC05MDMwLTk5ZTQzY2QzNzdlZiIsImFjdG9yX3R5cGUiOiJzdGFmZiJ9.SPdaVL8VnMRChzawvdtClBuVngwbUDqLJXh47qGIgbE"
+        },
+        {
+          "name": "X-Organization-ID",
+          "value": "73b37be9-3f73-4c25-bde1-e940568cecc8"
+        }
+      ]
+    }
+  ]
+}

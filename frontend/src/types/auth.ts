@@ -15,6 +15,7 @@ export interface StaffUser {
   id: string;
   email: string;
   full_name: string;
+  preferred_language?: string;
   is_active: boolean;
 }
 

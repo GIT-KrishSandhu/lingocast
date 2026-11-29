@@ -1,8 +1,12 @@
 import React from 'react';
 import { Box, Container, Typography, Paper } from '@mui/material';
 import { Outlet } from 'react-router-dom';
+import { LanguageSelector } from '@/components/LanguageSelector';
+import { useI18n } from '@/i18n';
 
 export const AuthLayout: React.FC = () => {
+  const { t } = useI18n();
+
   return (
     <Box
       sx={{
@@ -14,8 +18,13 @@ export const AuthLayout: React.FC = () => {
         backgroundColor: 'background.default',
         py: 4,
         px: 2,
+        position: 'relative',
       }}
     >
+      <Box sx={{ position: 'absolute', top: 16, insetInlineEnd: 24 }}>
+        <LanguageSelector />
+      </Box>
+
       <Container maxWidth="sm">
         <Box sx={{ textAlign: 'center', mb: 3 }}>
           <Box
@@ -30,7 +39,7 @@ export const AuthLayout: React.FC = () => {
             }}
           />
           <Typography variant="body2" color="text.secondary">
-            AI-Powered Multilingual Public Awareness & Mass Communication Platform
+            {t('app.platformSubtitle')}
           </Typography>
         </Box>
 

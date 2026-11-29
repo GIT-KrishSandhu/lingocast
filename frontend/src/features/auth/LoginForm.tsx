@@ -19,6 +19,7 @@ import { Eye, EyeOff, LogIn } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { loginThunk, clearAuthErrors } from './authSlice';
 import { LoginRequest } from '@/types/auth';
+import { useI18n } from '@/i18n';
 
 const loginSchema = z.object({
   email: z.string().min(1, 'Email is required').email('Invalid email address'),
@@ -30,6 +31,7 @@ export const LoginForm: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { isLoading, error, fieldErrors } = useAppSelector((state) => state.auth);
+  const { t } = useI18n();
 
   const [showPassword, setShowPassword] = useState(false);
 
@@ -71,10 +73,10 @@ export const LoginForm: React.FC = () => {
   return (
     <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
       <Typography variant="h5" component="h2" fontWeight={600} gutterBottom>
-        Sign in to your account
+        {t('auth.welcomeBack')}
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Access your staff workspace or citizen recipient portal.
+        {t('auth.signInPrompt')}
       </Typography>
 
       {error && (

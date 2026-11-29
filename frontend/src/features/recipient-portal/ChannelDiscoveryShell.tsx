@@ -3,20 +3,23 @@ import { Box, Typography } from '@mui/material';
 import { PageHeader } from '@/components/PageHeader';
 import { EmptyState } from '@/components/EmptyState';
 import { Radio } from 'lucide-react';
+import { useI18n } from '@/i18n';
 
 export const ChannelDiscoveryShell: React.FC = () => {
+  const { t } = useI18n();
+
   return (
     <Box>
       <PageHeader
-        title="Publishing Channels"
-        subtitle="Discover and subscribe to public awareness channels published by authorized organizations."
+        title={t('portal.channelsTitle')}
+        subtitle={t('portal.channelsSubtitle')}
       />
 
       <EmptyState
         icon={<Radio size={48} />}
-        title="No Channels Subscribed Yet"
-        description="Public awareness channels from state departments, universities, and NGOs will be listed here. You will be able to subscribe to receive announcements directly via your preferred mediums."
-        actionLabel="Refresh Directory"
+        title={t('portal.noChannelsTitle')}
+        description={t('portal.noChannelsDesc')}
+        actionLabel={t('common.retry')}
         onAction={() => {}}
       />
 

@@ -11,17 +11,20 @@ import {
   Chip,
   Paper,
 } from '@mui/material';
-import { LogOut, Radio, Mail, User, Globe, Home } from 'lucide-react';
+import { LogOut, Radio, Mail, User, Home } from 'lucide-react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { logoutThunk } from '@/features/auth/authSlice';
 import { RecipientUser } from '@/types/auth';
+import { LanguageSelector } from '@/components/LanguageSelector';
+import { useI18n } from '@/i18n';
 
 export const RecipientLayout: React.FC = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAppSelector((state) => state.auth);
+  const { t, isDictionaryAvailable, languageMeta } = useI18n();
 
   const recipient = user as RecipientUser;
 
@@ -59,29 +62,30 @@ export const RecipientLayout: React.FC = () => {
             />
             <Box>
               <Typography variant="subtitle1" fontWeight={700} lineHeight={1.2}>
-                LingoCast
+                {t('app.name')}
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                Citizen Awareness Portal
+                {t('app.citizenPortal')}
               </Typography>
             </Box>
           </Box>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <Box sx={{ textAlign: 'right', display: { xs: 'none', sm: 'block' } }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box sx={{ textAlign: 'end', display: { xs: 'none', sm: 'block' } }}>
               <Typography variant="body2" fontWeight={600}>
                 {recipient?.full_name}
               </Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5 }}>
-                <Globe size={12} color="#64748b" />
-                <Typography variant="caption" color="text.secondary">
-                  {recipient?.preferred_language || 'English'}
+              {!isDictionaryAvailable && (
+                <Typography variant="caption" color="warning.main" display="block">
+                  {languageMeta.name} UI pending (English fallback)
                 </Typography>
-              </Box>
+              )}
             </Box>
 
+            <LanguageSelector />
+
             <Chip
-              label="Recipient"
+              label={t('common.recipient')}
               size="small"
               color="secondary"
               variant="outlined"
@@ -95,7 +99,7 @@ export const RecipientLayout: React.FC = () => {
               startIcon={<LogOut size={16} />}
               onClick={handleLogout}
             >
-              Sign out
+              {t('common.signOut')}
             </Button>
           </Box>
         </Toolbar>
@@ -111,10 +115,10 @@ export const RecipientLayout: React.FC = () => {
             textColor="primary"
             indicatorColor="primary"
           >
-            <Tab icon={<Home size={16} />} iconPosition="start" label="Overview" />
-            <Tab icon={<Radio size={16} />} iconPosition="start" label="Publishing Channels" />
-            <Tab icon={<Mail size={16} />} iconPosition="start" label="My Communications" />
-            <Tab icon={<User size={16} />} iconPosition="start" label="My Profile" />
+            <Tab icon={<Home size={16} />} iconPosition="start" label={t('portal.overview')} />
+            <Tab icon={<Radio size={16} />} iconPosition="start" label={t('portal.channels')} />
+            <Tab icon={<Mail size={16} />} iconPosition="start" label={t('portal.communications')} />
+            <Tab icon={<User size={16} />} iconPosition="start" label={t('portal.profile')} />
           </Tabs>
         </Container>
       </Paper>
@@ -127,7 +131,7 @@ export const RecipientLayout: React.FC = () => {
       {/* Accessible Footer */}
       <Box component="footer" sx={{ py: 3, textAlign: 'center', borderTop: 1, borderColor: 'divider', mt: 'auto', bgcolor: 'background.paper' }}>
         <Typography variant="caption" color="text.secondary">
-          LingoCast — AI-Powered Multilingual Public Awareness and Mass Communication Platform &bull; Citizen Recipient Portal
+          {t('app.recipientFooter')}
         </Typography>
       </Box>
     </Box>

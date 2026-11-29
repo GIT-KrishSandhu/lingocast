@@ -5,7 +5,8 @@ import dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load .env file
+# Load environment: check project root .env first, then backend/.env
+dotenv.load_dotenv(os.path.join(BASE_DIR.parent, '.env'))
 dotenv.load_dotenv(os.path.join(BASE_DIR, '.env'))
 
 SECRET_KEY = os.getenv('SECRET_KEY', 'lingocast-dev-secret-key-change-in-production-12345')
@@ -38,6 +39,7 @@ INSTALLED_APPS = [
     'apps.segments',
     'apps.campaigns',
     'apps.templates',
+    'apps.ai',
 ]
 
 MIDDLEWARE = [
@@ -159,3 +161,21 @@ SPECTACULAR_SETTINGS = {
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
 }
+
+# Celery Configuration
+CELERY_BROKER_URL = os.getenv('REDIS_URL', 'redis://localhost:6379/0')
+CELERY_RESULT_BACKEND = os.getenv('REDIS_URL', 'redis://localhost:6379/0')
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_TASK_TRACK_STARTED = True
+CELERY_TASK_TIME_LIMIT = 180
+CELERY_TASK_SOFT_TIME_LIMIT = 150
+
+# AI Microservice Inter-Service Configuration
+AI_SERVICE_URL = os.getenv('AI_SERVICE_URL', 'http://localhost:8001')
+INTERNAL_SERVICE_KEY = os.getenv(
+    'INTERNAL_SERVICE_KEY',
+    'lingocast-internal-service-secret-key-change-in-production'
+)

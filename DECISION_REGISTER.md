@@ -36,6 +36,20 @@ Status labels: **APPROVED** = explicitly selected by project owner; **FINALIZED 
 | Brand name | Product/website brand is **LingoCast**. Official academic project title remains unchanged in formal documentation. |
 | Brand palette | Dominant `#FEF3E2`, secondary `#FFCB56`, accent `#73A5CA`, neutral `#2A1A0E`. |
 | Logo asset | Generate and use a simple SVG app logo and favicon in the supplied palette. |
+| AI provider & model | Google Gemini API with `gemini-3.8-flash` as strictly approved model. Confirmed by project owner; no downgrade, substitution, or fallback models permitted. Credential managed via `GEMINI_API_KEY`. Verified live connectivity with provider-capacity transient error handling. |
+| Translation engine | Google Cloud Translation (Standard NMT) approved as active provider; AI4Bharat IndicTrans2 preserved via `TranslationProviderInterface`. |
+| Translation cost safeguards | Multi-layered protection: canonical SHA-256 caching, in-flight request deduplication, unicode character accounting (including whitespace per Google rules), daily/monthly usage caps, and disabled by default (`TRANSLATION_ENABLED=false`). |
+| Target deployment platform | Vercel approved for frontend and backend, subject to documented serverless constraints (Celery daemon and local Redis are incompatible with pure Vercel serverless functions). |
+| Language catalog (expanded from initial 12 to 13 languages) | Canonical 13-language catalog across backend (`apps.core.languages`), AI service (`catalog.py`), and frontend (`src/i18n/languages.ts`): English (`en`), Hindi (`hi`), Urdu (`ur` / `urd_Arab`, RTL), Bengali (`bn`), Marathi (`mr`), Telugu (`te`), Tamil (`ta`), Kannada (`kn`), Malayalam (`ml`), Gujarati (`gu`), Punjabi (`pa`), Odia (`or`), Assamese (`as`), all verified with live Google Cloud Translation NMT support (`TRANSLATION_MAX_TARGET_LANGUAGES=12`). |
+| Frontend localization & RTL UX | Navbar global Globe language selector (`LanguageSelector`) across Auth, Staff, and Recipient portals persisted via `PATCH /api/v1/me/` (`preferred_language` added to `StaffUser` alongside `Recipient`), powered by zero-cost static frontend dictionaries (`en`, `ur` RTL, `hi`, `bn`, `as`) with Material UI RTL (`dir="rtl"`) and explicit UI fallback notice for remaining 8 pending UI dictionaries (`mr`, `te`, `ta`, `kn`, `ml`, `gu`, `pa`, `or`). |
+| Multi-actor JWT refresh | Custom `MultiActorTokenRefreshView` on `/api/v1/auth/token/refresh/` inspects `actor_type` (`staff` vs `recipient`) and resolves against `StaffUser` or `Recipient`, preventing SimpleJWT `AUTH_USER_MODEL` `DoesNotExist` 500 errors on Recipient token refresh. |
+| Local/Demo In-App Delivery (M3-compatible bridge) | Minimal `CampaignDeliveryRecord` (`campaign_delivery_records`) enables Org Admins and Campaign Managers (and assigned Specialists when sending approved variants) to dispatch local/demo in-app alerts from `APPROVED` `CampaignContent` variants to eligible org-scoped `AudienceRecord`/`Recipient` targets (`/campaigns/<id>/contents/<cid>/send-demo/`), dynamically rendered in the recipient's current `preferred_language` on `GET /api/v1/portal/communications/` without pre-implementing full Milestone 3 external channel adapters or analytics. |
+| AI infrastructure budget | Strictly free tier and free infrastructure only. Google Cloud billing required for Translation API even under free tier credit; hard spend caps enforced at application layer. |
+| Multilingual variant lineage | `CampaignContent` uses self-referencing `parent_content` foreign key to link translated variants back to source campaign content while preserving independent snapshot immutability. |
+| Content approval workflow | Two-tier gate: Communication Specialists can submit content for review (`PENDING_REVIEW`) but cannot approve/reject. Only Organization Administrators and Campaign Managers can approve (`APPROVED`) or request changes (`REVISION_REQUIRED`). |
+| Automated compliance engine | Channel-specific length constraints (SMS 160, Push 100, WhatsApp 1024, Email 5000), emergency helpline verification, non-partisan validation, and quality score (0-100) evaluation stored on `CampaignContent`. |
+| Demographic personalization | AI-driven adaptation for target profiles (`rural` for colloquial/accessible, `urban_youth` for dynamic/concise, `elderly` for respectful/structured) with explicit demographic metadata preservation. |
+| Sentiment & reading ease analysis | Multi-dimensional scoring assessing sentiment polarity, tone classification, empathy, urgency, and Flesch reading ease score. |
 
 ## B. Finalized defaults — selected to unblock implementation
 
@@ -72,8 +86,7 @@ Status labels: **APPROVED** = explicitly selected by project owner; **FINALIZED 
 ## C. Deferred — deliberately not decided here
 - Hosting provider and exact free-tier deployment topology: verify current limits before selecting.
 - Real communication providers/credentials and production sending: outside simulated initial phase.
-- Exact LLM/translation model vendors and API keys: choose when implementing M2 and evaluate free/available options.
-- Exact Indian language list and model selection: align to project evaluation and available model support during M2.
+- IndicTrans2 model serving topology: local distilled 200M vs Hugging Face free space inference endpoint.
 - Detailed retention periods, legal jurisdiction and organization-specific compliance policy: require owner/business/legal input.
 - Production retry backoff and rate limits: initial default above, tune with integration/load tests.
 

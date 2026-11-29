@@ -78,7 +78,7 @@ export const router = createBrowserRouter([
       {
         path: 'campaigns',
         element: (
-          <RoleGuard allowedRoles={['ORG_ADMIN', 'CAMPAIGN_MANAGER']}>
+          <RoleGuard allowedRoles={['ORG_ADMIN', 'CAMPAIGN_MANAGER', 'COMMUNICATION_SPECIALIST']}>
             <CampaignManagement />
           </RoleGuard>
         ),

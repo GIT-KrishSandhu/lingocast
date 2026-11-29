@@ -390,6 +390,135 @@ export function setupMockAdapter(axiosInstance: AxiosInstance) {
       });
     }
 
+    // AI Tasks Mock Endpoints
+    if (url.includes('/ai-tasks/') && method === 'post') {
+      return Promise.reject({
+        isMock: true,
+        response: {
+          status: 201,
+          statusText: 'Created',
+          headers: {},
+          config,
+          data: {
+            id: 'mock-task-uuid-1234',
+            status: 'QUEUED',
+            task_type: 'CONTENT_GENERATION',
+            campaign_id: 'camp-001',
+            created_at: new Date().toISOString(),
+          },
+        } as AxiosResponse,
+      });
+    }
+
+    if (url.includes('/ai-tasks/') && url.includes('/status') && method === 'get') {
+      return Promise.reject({
+        isMock: true,
+        response: {
+          status: 200,
+          statusText: 'OK',
+          headers: {},
+          config,
+          data: {
+            id: 'mock-task-uuid-1234',
+            status: 'COMPLETED',
+            task_type: 'CONTENT_GENERATION',
+            campaign_id: 'camp-001',
+            campaign_content_id: 'mock-content-uuid-5678',
+            result_metadata: { model: 'gemini-3.8-flash' },
+            error_detail: '',
+            retry_count: 0,
+            started_at: new Date().toISOString(),
+            completed_at: new Date().toISOString(),
+          },
+        } as AxiosResponse,
+      });
+    }
+
+    // Portal communications mock
+    if (url.includes('/portal/communications/') && method === 'get') {
+      return Promise.reject({
+        isMock: true,
+        response: {
+          status: 200,
+          statusText: 'OK',
+          headers: {},
+          config,
+          data: { count: 0, unread_count: 0, results: [] },
+        } as AxiosResponse,
+      });
+    }
+
+    // Content Review Mock
+    if (url.includes('/contents/') && url.includes('/review') && method === 'post') {
+      const data = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+      return Promise.reject({
+        isMock: true,
+        response: {
+          status: 200,
+          statusText: 'OK',
+          headers: {},
+          config,
+          data: {
+            id: 'mock-content-uuid-5678',
+            language: 'en',
+            subject: 'Review Updated',
+            content: 'Approved body',
+            content_status: 'GENERATED',
+            approval_status: data?.action === 'approve' ? 'APPROVED' : data?.action === 'reject' ? 'REVISION_REQUIRED' : 'PENDING_REVIEW',
+            review_feedback: data?.feedback || '',
+          },
+        } as AxiosResponse,
+      });
+    }
+
+    // Content Evaluate Mock
+    if (url.includes('/contents/') && url.includes('/evaluate') && method === 'post') {
+      return Promise.reject({
+        isMock: true,
+        response: {
+          status: 200,
+          statusText: 'OK',
+          headers: {},
+          config,
+          data: {
+            id: 'mock-content-uuid-5678',
+            quality_score: 95.0,
+            compliance_status: 'PASSED',
+            quality_metadata: {
+              compliance_status: 'PASSED',
+              overall_quality_score: 95.0,
+              ai_recommendation: 'RECOMMEND_APPROVAL',
+            },
+          },
+        } as AxiosResponse,
+      });
+    }
+
+    // Content Sentiment Mock
+    if (url.includes('/contents/') && url.includes('/sentiment') && method === 'post') {
+      return Promise.reject({
+        isMock: true,
+        response: {
+          status: 200,
+          statusText: 'OK',
+          headers: {},
+          config,
+          data: {
+            sentiment: 'POSITIVE',
+            sentiment_score: 0.7,
+            detected_tone: 'informative',
+            tone_alignment_score: 95.0,
+            reading_ease_score: 75.0,
+            reading_level: 'High School',
+            urgency_level: 'LOW',
+            tone_improvement_suggestions: ['Tone is clear and accessible.'],
+          },
+        } as AxiosResponse,
+      });
+    }
+
+    return config;
+
     return config;
   });
 

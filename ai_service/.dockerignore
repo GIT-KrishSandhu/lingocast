@@ -1,0 +1,21 @@
+# Environment variables & secrets
+.env*
+!.env.example
+secrets/
+*.pem
+*.key
+*credential*.json
+*service-account*.json
+lingocast-*.json
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+.DS_Store
+

@@ -83,7 +83,7 @@ describe('TemplateManagement Component', () => {
     await waitFor(() => {
       expect(screen.getByText('Polio Advisory Hindi')).toBeInTheDocument();
       expect(screen.getByText('Public Awareness Drive')).toBeInTheDocument();
-      expect(screen.getByText('Hindi')).toBeInTheDocument();
+      expect(screen.getByText('हिन्दी (Hindi)')).toBeInTheDocument();
       expect(screen.getByText(/Dear \{\{ recipient_name \}\}/i)).toBeInTheDocument();
     });
   });
@@ -123,14 +123,17 @@ describe('TemplateManagement Component', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('New Template')).toBeInTheDocument();
+      expect(screen.getByText('Create Template')).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByText('New Template'));
+    fireEvent.click(screen.getByText('Create Template'));
 
     expect(screen.getByText('Create Communication Template')).toBeInTheDocument();
     expect(screen.getByText('Click to Insert Whitelisted Placeholders:')).toBeInTheDocument();
     expect(screen.getByText('{{ recipient_name }}')).toBeInTheDocument();
+
+    // Language field is a Material UI Select dropdown (combobox) rather than a raw textbox
+    expect(screen.getByRole('combobox', { name: /language/i })).toBeInTheDocument();
   });
 
   it('opens preview dialog with interpolated values on preview action', async () => {

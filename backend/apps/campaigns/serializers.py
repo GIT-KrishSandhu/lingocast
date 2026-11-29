@@ -6,11 +6,13 @@ from apps.campaigns.models import (
     CampaignAssignment,
     CampaignTemplate,
     CampaignContent,
+    CampaignDeliveryRecord,
     CampaignType,
     CampaignStatus,
 )
 from apps.segments.models import AudienceSegment
 from apps.organizations.models import OrganizationMembership
+from apps.core.languages import normalize_language_code, get_language_display_name
 
 
 class CampaignSegmentDetailSerializer(serializers.ModelSerializer):
@@ -42,19 +44,73 @@ class CampaignAssignmentDetailSerializer(serializers.ModelSerializer):
 
 
 class CampaignContentSerializer(serializers.ModelSerializer):
+    approved_by_name = serializers.CharField(source='approved_by_membership.staff_user.full_name', read_only=True)
+
     class Meta:
         model = CampaignContent
         fields = [
             'id',
             'campaign',
+            'parent_content',
             'language',
             'subject',
             'content',
             'content_status',
+            'approval_status',
+            'compliance_status',
+            'quality_score',
+            'quality_metadata',
+            'approved_by_membership',
+            'approved_by_name',
+            'reviewed_at',
+            'review_feedback',
+            'demographic_target',
             'created_at',
             'updated_at',
         ]
         read_only_fields = ['id', 'campaign', 'created_at', 'updated_at']
+
+    def validate_language(self, value):
+        cleaned = (value or '').strip()
+        if not normalize_language_code(cleaned):
+            raise serializers.ValidationError(f"Language '{value}' is not in the supported LingoCast catalog.")
+        return cleaned
+
+
+class CampaignDeliveryRecordSerializer(serializers.ModelSerializer):
+    campaign_title = serializers.CharField(source='campaign.title', read_only=True)
+    organization_name = serializers.CharField(source='organization.name', read_only=True)
+    recipient_email = serializers.EmailField(source='recipient.email', read_only=True, allow_null=True)
+    recipient_name = serializers.CharField(source='recipient.full_name', read_only=True, allow_null=True)
+    audience_email = serializers.EmailField(source='audience_record.email', read_only=True, allow_null=True)
+    audience_name = serializers.CharField(source='audience_record.full_name', read_only=True, allow_null=True)
+    sent_by_name = serializers.CharField(source='sent_by_membership.staff_user.full_name', read_only=True)
+
+    class Meta:
+        model = CampaignDeliveryRecord
+        fields = [
+            'id',
+            'organization',
+            'organization_name',
+            'campaign',
+            'campaign_title',
+            'campaign_content',
+            'audience_record',
+            'audience_email',
+            'audience_name',
+            'recipient',
+            'recipient_email',
+            'recipient_name',
+            'channel_medium',
+            'delivered_language',
+            'delivered_subject',
+            'delivered_body',
+            'status',
+            'sent_by_name',
+            'sent_at',
+            'read_at',
+        ]
+        read_only_fields = fields
 
 
 class CampaignTemplateDetailSerializer(serializers.ModelSerializer):

@@ -207,5 +207,37 @@ describe('CampaignManagement Component', () => {
       expect(campaignsApi.approve).toHaveBeenCalledWith('camp-2');
     });
   });
+
+  it('loads assigned campaigns for Communication Specialist without calling restricted segments/staff endpoints', async () => {
+    (campaignsApi.list as any).mockResolvedValueOnce({
+      count: 1,
+      results: [
+        {
+          id: 'camp-spec-1',
+          title: 'Statewide Polio Immunization Campaign 2026',
+          campaign_type: 'AWARENESS',
+          status: 'DRAFT',
+          created_by_name: 'Dr. Anita Roy',
+          segments: [],
+          assignments: [],
+          created_at: '2026-03-01T10:00:00Z',
+        },
+      ],
+    });
+
+    render(
+      <Provider store={createMockStore('COMMUNICATION_SPECIALIST')}>
+        <MemoryRouter>
+          <CampaignManagement />
+        </MemoryRouter>
+      </Provider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Statewide Polio Immunization Campaign 2026')).toBeInTheDocument();
+    });
+    expect(segmentsApi.list).not.toHaveBeenCalled();
+    expect(organizationsApi.listStaff).not.toHaveBeenCalled();
+  });
 });
 

@@ -40,6 +40,8 @@ import { useAppSelector } from '@/app/hooks';
 import { templatesApi } from '@/api/templates';
 import { CommunicationTemplate, TemplatePreviewResponse, PlaceholderCatalogItem } from '@/types/template';
 import { CampaignType } from '@/types/campaign';
+import { SUPPORTED_LANGUAGES, normalizeLanguageCode, getLanguageMeta } from '@/i18n/languages';
+import { useI18n } from '@/i18n';
 
 const CATEGORY_LABELS: Record<CampaignType, string> = {
   AWARENESS: 'Public Awareness Drive',
@@ -59,6 +61,7 @@ const AVAILABLE_CHANNELS = ['EMAIL', 'SMS', 'WHATSAPP', 'WEB', 'PUSH'];
 
 export const TemplateManagement: React.FC = () => {
   const { activeOrganization } = useAppSelector((state) => state.auth);
+  const { t } = useI18n();
 
   const [templates, setTemplates] = useState<CommunicationTemplate[]>([]);
   const [catalog, setCatalog] = useState<PlaceholderCatalogItem[]>([]);
@@ -77,7 +80,7 @@ export const TemplateManagement: React.FC = () => {
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<CampaignType>('AWARENESS');
   const [channelTypes, setChannelTypes] = useState<string[]>(['EMAIL']);
-  const [language, setLanguage] = useState('English');
+  const [language, setLanguage] = useState('en');
   const [subject, setSubject] = useState('');
   const [bodyTemplate, setBodyTemplate] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
@@ -85,8 +88,11 @@ export const TemplateManagement: React.FC = () => {
 
   // Standalone Preview Modal State
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewTemplateId, setPreviewTemplateId] = useState<string | null>(null);
+  const [previewTargetLang, setPreviewTargetLang] = useState<string>('en');
   const [previewData, setPreviewData] = useState<TemplatePreviewResponse | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
 
   // Dialog In-line Preview State
   const [dialogPreview, setDialogPreview] = useState<TemplatePreviewResponse | null>(null);
@@ -123,7 +129,7 @@ export const TemplateManagement: React.FC = () => {
     setDescription('');
     setCategory('AWARENESS');
     setChannelTypes(['EMAIL', 'SMS']);
-    setLanguage('English');
+    setLanguage('en');
     setSubject('');
     setBodyTemplate('');
     setFormError(null);
@@ -137,7 +143,7 @@ export const TemplateManagement: React.FC = () => {
     setDescription(template.description || '');
     setCategory(template.category);
     setChannelTypes(template.channel_types || ['EMAIL']);
-    setLanguage(template.language);
+    setLanguage(normalizeLanguageCode(template.language));
     setSubject(template.subject || '');
     setBodyTemplate(template.body_template);
     setFormError(null);
@@ -201,15 +207,40 @@ export const TemplateManagement: React.FC = () => {
     }
   };
 
-  const handleOpenPreviewModal = async (templateId: string) => {
+  const handleOpenPreviewModal = async (templateId: string, templateLang?: string) => {
+    const initialLang = normalizeLanguageCode(templateLang);
+    setPreviewTemplateId(templateId);
+    setPreviewTargetLang(initialLang);
+    setPreviewError(null);
     setPreviewLoading(true);
     setPreviewOpen(true);
     try {
       const resp = await templatesApi.preview(templateId);
       setPreviewData(resp);
+      if (resp.preview_language) {
+        setPreviewTargetLang(normalizeLanguageCode(resp.preview_language));
+      }
     } catch {
       setApiError('Failed to render template preview.');
       setPreviewOpen(false);
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
+
+  const handleTranslateStandalonePreview = async (targetLangCode: string) => {
+    if (!previewTemplateId) return;
+    setPreviewTargetLang(targetLangCode);
+    setPreviewError(null);
+    setPreviewLoading(true);
+    try {
+      const resp = await templatesApi.preview(previewTemplateId, {}, targetLangCode);
+      setPreviewData(resp);
+    } catch (err: any) {
+      setPreviewError(
+        err?.response?.data?.detail ||
+          `Unable to translate preview to ${getLanguageMeta(targetLangCode).name}.`
+      );
     } finally {
       setPreviewLoading(false);
     }
@@ -225,6 +256,7 @@ export const TemplateManagement: React.FC = () => {
       const resp = await templatesApi.renderPreviewRaw({
         subject,
         body_template: bodyTemplate,
+        language,
       });
       setDialogPreview(resp);
       setFormError(null);
@@ -249,11 +281,11 @@ export const TemplateManagement: React.FC = () => {
   return (
     <Box>
       <PageHeader
-        title="Communication Templates"
+        title={t('tpl.title')}
         subtitle={`Reusable, multilingual message templates with dynamic placeholders for ${activeOrganization?.name}.`}
         breadcrumbs={[
-          { label: 'Workspace', path: '/app/dashboard' },
-          { label: 'Templates' },
+          { label: t('nav.workspace'), path: '/app/dashboard' },
+          { label: t('nav.templates') },
         ]}
         action={
           <Button
@@ -261,7 +293,7 @@ export const TemplateManagement: React.FC = () => {
             startIcon={<Plus size={18} />}
             onClick={handleOpenCreate}
           >
-            New Template
+            {t('tpl.createTemplate')}
           </Button>
         }
       />
@@ -312,18 +344,16 @@ export const TemplateManagement: React.FC = () => {
               select
               fullWidth
               size="small"
-              label="Language"
+              label={t('common.language')}
               value={languageFilter}
               onChange={(e) => setLanguageFilter(e.target.value)}
             >
               <MenuItem value="">All Languages</MenuItem>
-              <MenuItem value="English">English</MenuItem>
-              <MenuItem value="Hindi">Hindi</MenuItem>
-              <MenuItem value="Marathi">Marathi</MenuItem>
-              <MenuItem value="Gujarati">Gujarati</MenuItem>
-              <MenuItem value="Tamil">Tamil</MenuItem>
-              <MenuItem value="Telugu">Telugu</MenuItem>
-              <MenuItem value="Bengali">Bengali</MenuItem>
+              {SUPPORTED_LANGUAGES.map((lang) => (
+                <MenuItem key={lang.code} value={lang.code}>
+                  {lang.native} ({lang.name})
+                </MenuItem>
+              ))}
             </TextField>
           </Grid>
         </Grid>
@@ -357,12 +387,16 @@ export const TemplateManagement: React.FC = () => {
                         color={CATEGORY_COLORS[tpl.category]}
                         variant="outlined"
                       />
-                      <Chip label={tpl.language} size="small" color="secondary" />
+                      <Chip
+                        label={`${getLanguageMeta(tpl.language).native} (${getLanguageMeta(tpl.language).name})`}
+                        size="small"
+                        color="secondary"
+                      />
                     </Stack>
                   </Box>
                   <Box>
                     <Tooltip title="Preview with Sample Values">
-                      <IconButton size="small" onClick={() => handleOpenPreviewModal(tpl.id)}>
+                      <IconButton size="small" onClick={() => handleOpenPreviewModal(tpl.id, tpl.language)}>
                         <Eye size={18} />
                       </IconButton>
                     </Tooltip>
@@ -488,12 +522,20 @@ export const TemplateManagement: React.FC = () => {
 
               <Grid item xs={12} sm={6}>
                 <TextField
+                  select
                   fullWidth
-                  label="Language"
+                  required
+                  label={t('common.language')}
                   value={language}
                   onChange={(e) => setLanguage(e.target.value)}
-                  placeholder="English, Hindi, Marathi, etc."
-                />
+                  inputProps={{ 'data-testid': 'template-language-select' }}
+                >
+                  {SUPPORTED_LANGUAGES.map((lang) => (
+                    <MenuItem key={lang.code} value={lang.code}>
+                      {lang.native} ({lang.name})
+                    </MenuItem>
+                  ))}
+                </TextField>
               </Grid>
               <Grid item xs={12} sm={6}>
                 <TextField
@@ -601,12 +643,51 @@ export const TemplateManagement: React.FC = () => {
 
       {/* Standalone Preview Modal */}
       <Dialog open={previewOpen} onClose={() => setPreviewOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ fontWeight: 700 }}>Template Preview with Sample Data</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>{t('tpl.previewModalTitle')}</DialogTitle>
         <DialogContent dividers>
+          {previewData && (
+            <Box sx={{ mb: 2.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5 }}>
+              <Stack direction="row" spacing={1} alignItems="center">
+                <Chip
+                  size="small"
+                  color="primary"
+                  label={`Template: ${previewData.template_language_name || getLanguageMeta(previewData.template_language).name}`}
+                />
+                <Chip
+                  size="small"
+                  color={previewData.is_translated_preview ? 'success' : 'default'}
+                  variant="outlined"
+                  label={`Showing: ${previewData.preview_language_name || getLanguageMeta(previewTargetLang).name}${previewData.is_translated_preview ? ' (Translated)' : ' (Original)'}`}
+                />
+              </Stack>
+
+              <TextField
+                select
+                size="small"
+                label={t('tpl.previewLanguage')}
+                value={previewTargetLang}
+                onChange={(e) => handleTranslateStandalonePreview(e.target.value)}
+                sx={{ minWidth: 190 }}
+              >
+                {SUPPORTED_LANGUAGES.map((lang) => (
+                  <MenuItem key={lang.code} value={lang.code}>
+                    {lang.native} ({lang.name})
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Box>
+          )}
+
+          {previewError && (
+            <Alert severity="warning" sx={{ mb: 2 }}>
+              {previewError} — Displaying original template content accurately instead of mislabeling language.
+            </Alert>
+          )}
+
           {previewLoading ? (
-            <LoadingState message="Interpolating template placeholders..." />
+            <LoadingState message="Rendering template preview..." />
           ) : previewData ? (
-            <Box>
+            <Box dir={getLanguageMeta(previewData.preview_language || previewTargetLang).dir}>
               {previewData.rendered_subject && (
                 <Box sx={{ mb: 2 }}>
                   <Typography variant="caption" color="text.secondary" display="block">
@@ -659,7 +740,7 @@ export const TemplateManagement: React.FC = () => {
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button onClick={() => setPreviewOpen(false)}>Close</Button>
+          <Button onClick={() => setPreviewOpen(false)}>{t('common.close')}</Button>
         </DialogActions>
       </Dialog>
     </Box>

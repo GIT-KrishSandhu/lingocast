@@ -13,7 +13,9 @@ urlpatterns = [
     path('api/v1/audience/', include('apps.audience.urls')),
     path('api/v1/segments/', include('apps.segments.urls')),
     path('api/v1/campaigns/', include('apps.campaigns.urls')),
+    path('api/v1/portal/', include('apps.campaigns.portal_urls')),
     path('api/v1/templates/', include('apps.templates.urls')),
+    path('api/v1/ai-tasks/', include('apps.ai.urls')),
 
     # OpenAPI Schema & Swagger Docs
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),

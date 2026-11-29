@@ -1,38 +1,66 @@
-import React from 'react';
-import { Box, Grid, Card, CardContent, Typography, Button, Paper, Chip } from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import { Box, Grid, Card, CardContent, Typography, Button, Paper, Chip, Stack } from '@mui/material';
 import { PageHeader } from '@/components/PageHeader';
 import { Radio, Mail, Globe, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks';
 import { RecipientUser } from '@/types/auth';
+import { useI18n } from '@/i18n';
+import { getLanguageMeta } from '@/i18n/languages';
+import { portalApi, RecipientCommunicationItem } from '@/api/portal';
 
 export const RecipientDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAppSelector((state) => state.auth);
   const recipient = user as RecipientUser;
+  const { t, languageMeta } = useI18n();
+
+  const [commsCount, setCommsCount] = useState(0);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [recentItems, setRecentItems] = useState<RecipientCommunicationItem[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    portalApi
+      .getCommunications()
+      .then((res) => {
+        if (!active) return;
+        setCommsCount(res.count || 0);
+        setUnreadCount(res.unread_count || 0);
+        setRecentItems(res.results || []);
+      })
+      .catch(() => {
+        // Keep clean fallback count
+      });
+    return () => {
+      active = false;
+    };
+  }, [recipient?.preferred_language]);
+
+  const activePrefMeta = getLanguageMeta(recipient?.preferred_language || languageMeta.code);
 
   return (
     <Box>
       <PageHeader
-        title={`Welcome, ${recipient?.full_name || 'Citizen'}`}
-        subtitle="Manage your public awareness channel subscriptions and view verified communications in your preferred language."
+        title={`${t('portal.welcome')}, ${recipient?.full_name || 'Citizen'}`}
+        subtitle={t('portal.dashboardSubtitle')}
       />
 
       {/* Recipient Identity Model Banner */}
       <Card sx={{ mb: 4, backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
-        <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2, py: 2 }}>
+        <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2, py: 2, flexWrap: 'wrap' }}>
           <ShieldCheck size={24} color="#2A1A0E" />
           <Box sx={{ flex: 1 }}>
             <Typography variant="subtitle2" fontWeight={600}>
-              Unified Citizen Account
+              {t('portal.unifiedTitle')}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Your account receives verified public notices and emergency communications in your preferred language.
+              {t('portal.unifiedDesc')}
             </Typography>
           </Box>
           <Chip
             icon={<Globe size={14} />}
-            label={`Language: ${recipient?.preferred_language || 'English'}`}
+            label={`${t('portal.languageBadge')}: ${activePrefMeta.native} (${activePrefMeta.name})`}
             size="small"
             color="primary"
             variant="outlined"
@@ -47,7 +75,7 @@ export const RecipientDashboard: React.FC = () => {
             <CardContent>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                 <Typography variant="body2" color="text.secondary">
-                  Subscribed Channels
+                  {t('portal.subscribedChannels')}
                 </Typography>
                 <Radio size={20} color="#2A1A0E" />
               </Box>
@@ -55,7 +83,7 @@ export const RecipientDashboard: React.FC = () => {
                 0
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                Active public & verified channels
+                {t('portal.activePublicChannels')}
               </Typography>
               <Box sx={{ mt: 2 }}>
                 <Button
@@ -64,7 +92,7 @@ export const RecipientDashboard: React.FC = () => {
                   endIcon={<ArrowRight size={14} />}
                   onClick={() => navigate('/portal/channels')}
                 >
-                  Discover Channels
+                  {t('portal.discoverChannels')}
                 </Button>
               </Box>
             </CardContent>
@@ -76,15 +104,20 @@ export const RecipientDashboard: React.FC = () => {
             <CardContent>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                 <Typography variant="body2" color="text.secondary">
-                  Communications Received
+                  {t('portal.communicationsReceived')}
                 </Typography>
                 <Mail size={20} color="#2A1A0E" />
               </Box>
-              <Typography variant="h4" fontWeight={700}>
-                0
-              </Typography>
+              <Stack direction="row" spacing={1.5} alignItems="center">
+                <Typography variant="h4" fontWeight={700}>
+                  {commsCount}
+                </Typography>
+                {unreadCount > 0 && (
+                  <Chip label={`${unreadCount} ${t('portal.unreadStatus')}`} size="small" color="secondary" />
+                )}
+              </Stack>
               <Typography variant="caption" color="text.secondary">
-                Announcements & emergency alerts
+                {t('portal.announcementsAndAlerts')}
               </Typography>
               <Box sx={{ mt: 2 }}>
                 <Button
@@ -93,7 +126,7 @@ export const RecipientDashboard: React.FC = () => {
                   endIcon={<ArrowRight size={14} />}
                   onClick={() => navigate('/portal/communications')}
                 >
-                  View Messages
+                  {t('portal.viewMessages')}
                 </Button>
               </Box>
             </CardContent>
@@ -101,17 +134,39 @@ export const RecipientDashboard: React.FC = () => {
         </Grid>
       </Grid>
 
-      {/* Recent Alerts Feed Placeholder */}
+      {/* Recent Alerts Feed */}
       <Paper variant="outlined" sx={{ p: 3 }}>
         <Typography variant="h6" fontWeight={600} gutterBottom>
-          Recent Public Alerts & Announcements
+          {t('portal.recentAlertsTitle')}
         </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          You have no unread public service announcements. As verified publishing channels broadcast alerts,
-          they will appear here personalized in your preferred language ({recipient?.preferred_language || 'English'}).
-        </Typography>
+        {recentItems.length === 0 ? (
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            {t('portal.noUnreadAlerts')}
+          </Typography>
+        ) : (
+          <Stack spacing={2}>
+            {recentItems.slice(0, 3).map((item) => {
+              const itemMeta = getLanguageMeta(item.language);
+              return (
+                <Card key={item.id} variant="outlined" sx={{ p: 2 }} dir={itemMeta.dir}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1, flexWrap: 'wrap', gap: 1 }}>
+                    <Typography variant="subtitle1" fontWeight={700}>
+                      {item.subject}
+                    </Typography>
+                    <Chip label={`${itemMeta.native} (${itemMeta.name})`} size="small" color="primary" variant="outlined" />
+                  </Box>
+                  <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', mb: 1 }}>
+                    {item.body}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {item.organization_name} • {new Date(item.sent_at).toLocaleString()}
+                  </Typography>
+                </Card>
+              );
+            })}
+          </Stack>
+        )}
       </Paper>
     </Box>
   );
 };
-

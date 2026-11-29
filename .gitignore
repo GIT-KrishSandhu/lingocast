@@ -17,6 +17,14 @@ build/
 .env.test.local
 .env.production.local
 
+# Credentials, Service Account Keys & Secrets
+secrets/
+*.pem
+*.key
+*credential*.json
+*service-account*.json
+lingocast-*.json
+
 # Editor and OS
 .DS_Store
 *.suo
@@ -40,3 +48,5 @@ venv/
 # Project artifacts
 infosys_antigravity_handoff/
 infosys_antigravity_handoff 2/
+LingoCast_Milestone_2_Kickoff_and_Handoff/
+images/

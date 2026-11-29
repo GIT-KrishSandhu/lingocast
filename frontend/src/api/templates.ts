@@ -50,19 +50,32 @@ export const templatesApi = {
     await apiClient.delete(`/templates/${id}/`);
   },
 
-  preview: async (id: string, context?: Record<string, string>): Promise<TemplatePreviewResponse> => {
-    const response = await apiClient.post<TemplatePreviewResponse>(`/templates/${id}/preview/`, {
-      sample_context: context || {},
-    });
+  preview: async (
+    id: string,
+    context?: Record<string, string>,
+    translateToLanguage?: string
+  ): Promise<TemplatePreviewResponse> => {
+    const response = await apiClient.post<TemplatePreviewResponse>(
+      `/templates/${id}/preview/`,
+      {
+        sample_context: context || {},
+        ...(translateToLanguage ? { translate_to_language: translateToLanguage } : {}),
+      },
+      { timeout: 20000 }
+    );
     return response.data;
   },
 
   renderPreviewRaw: async (data: {
     subject?: string;
     body_template: string;
+    language?: string;
+    translate_to_language?: string;
     sample_context?: Record<string, string>;
   }): Promise<TemplatePreviewResponse> => {
-    const response = await apiClient.post<TemplatePreviewResponse>('/templates/render-preview/', data);
+    const response = await apiClient.post<TemplatePreviewResponse>('/templates/render-preview/', data, {
+      timeout: 20000,
+    });
     return response.data;
   },
 

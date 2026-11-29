@@ -1,8 +1,10 @@
 import { createTheme } from '@mui/material/styles';
 import { tokens } from './tokens';
 
-export const theme = createTheme({
-  palette: {
+export const createAppTheme = (direction: 'ltr' | 'rtl' = 'ltr') =>
+  createTheme({
+    direction,
+    palette: {
     mode: 'light',
     primary: tokens.palette.primary,
     secondary: tokens.palette.secondary,
@@ -108,3 +110,5 @@ export const theme = createTheme({
     },
   },
 });
+
+export const theme = createAppTheme('ltr');

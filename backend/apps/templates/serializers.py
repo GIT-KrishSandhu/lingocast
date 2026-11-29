@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from apps.templates.models import CommunicationTemplate
+from apps.core.languages import normalize_language_code
 from apps.templates.placeholders import (
     ALLOWED_PLACEHOLDERS,
     extract_placeholders,
@@ -57,6 +58,14 @@ class CommunicationTemplateSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError('A template with this name already exists in your organization.')
 
         return name_val
+
+    def validate_language(self, value):
+        cleaned = (value or '').strip()
+        if not normalize_language_code(cleaned):
+            raise serializers.ValidationError(
+                f"Language '{value}' is not in the supported LingoCast language catalog."
+            )
+        return cleaned
 
     def validate(self, attrs):
         subject = attrs.get('subject', getattr(self.instance, 'subject', ''))

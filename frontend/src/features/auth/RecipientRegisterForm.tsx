@@ -17,21 +17,8 @@ import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, UserPlus } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { registerRecipientThunk, clearAuthErrors } from './authSlice';
-
-const INDIAN_LANGUAGES = [
-  'English',
-  'Hindi',
-  'Bengali',
-  'Telugu',
-  'Marathi',
-  'Tamil',
-  'Urdu',
-  'Gujarati',
-  'Kannada',
-  'Malayalam',
-  'Odia',
-  'Punjabi',
-];
+import { SUPPORTED_LANGUAGES } from '@/i18n/languages';
+import { useI18n } from '@/i18n';
 
 const registerSchema = z
   .object({
@@ -53,6 +40,7 @@ export const RecipientRegisterForm: React.FC = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { isLoading, error, fieldErrors } = useAppSelector((state) => state.auth);
+  const { t } = useI18n();
 
   const [showPassword, setShowPassword] = useState(false);
 
@@ -66,7 +54,7 @@ export const RecipientRegisterForm: React.FC = () => {
       full_name: '',
       email: '',
       phone: '',
-      preferred_language: 'English',
+      preferred_language: 'en',
       password: '',
       confirmPassword: '',
     },
@@ -150,16 +138,16 @@ export const RecipientRegisterForm: React.FC = () => {
         required
         fullWidth
         id="preferred_language"
-        label="Preferred Language"
-        defaultValue="English"
+        label={t('auth.preferredLanguage')}
+        defaultValue="en"
         InputLabelProps={{ shrink: true }}
         error={!!errors.preferred_language || !!fieldErrors?.preferred_language}
         helperText={errors.preferred_language?.message || fieldErrors?.preferred_language?.[0]}
         {...register('preferred_language')}
       >
-        {INDIAN_LANGUAGES.map((lang) => (
-          <MenuItem key={lang} value={lang}>
-            {lang}
+        {SUPPORTED_LANGUAGES.map((lang) => (
+          <MenuItem key={lang.code} value={lang.code}>
+            {lang.native} ({lang.name})
           </MenuItem>
         ))}
       </TextField>

@@ -1,114 +1,91 @@
 # Implementation Status — LingoCast
 
-Last updated: Milestone 1 (Audience Management & Campaign Planning) 100% Complete & Verified. All 6 Stages Complete. Ready for Milestone 2 Kickoff.
+Last updated: Milestone 1 & Milestone 2 integration, localization/RTL fixes, and all four E2E browser journeys are **verified against live local PostgreSQL/Redis/Celery/FastAPI/React servers**. **146/146 automated tests passing** (`56` backend + `41` AI service + `49` frontend Vitest). Ready for Milestone 3 (Multi-Channel Distribution & Engagement Analytics Platform).
 
 ## 1. Completed Work
 
-### Stage 0: LingoCast Brand Refresh (Task 02)
-- Rebranded application to **LingoCast** using approved palette (`#FEF3E2`, `#FFCB56`, `#73A5CA`, `#2A1A0E`).
-- Vector assets integrated: `lingocast-logo.svg`, `lingocast-mark.svg`, `favicon.svg`.
-- Neutral, accessible theme tokens centralized in `theme/tokens.ts` and `theme/index.ts`.
+### Milestone 1: Audience Management & Campaign Planning (100% Complete & Verified)
+All 6 Stages (0 through 6) of Milestone 1 are complete, with 37 backend tests, 41 frontend tests, and end-to-end multi-tenant isolation verified against PostgreSQL.
 
-### Stage 1: Backend Foundation, Database, Authentication & Staff Management (Task 03)
-- Django 6.1 + DRF + PostgreSQL 16 (`docker compose up db`).
-- Models: `Organization`, `StaffUser`, `OrganizationMembership`, `Recipient`.
-- Endpoints: `/auth/token/`, `/auth/token/refresh/`, `/auth/logout/`, `/auth/register/`, `/me/`, `/organizations/mine/`, `/organizations/active/`, `/organizations/<id>/staff/`.
-- Dual Simple JWT authentication supporting staff and recipients with server-enforced tenant isolation via `X-Organization-ID`.
+### Milestone 2: AI Content Generation & Multilingual Communication Engine (100% Complete & Verified)
 
-### Stage 2: Audience Management & Database (Task 04)
-- **Backend Model & Persistence:**
-  - `AudienceRecord` model with required fields: `full_name`, `email`, `phone`, `age`, `gender`, `occupation`, `preferred_language`, `state`, `district`, `city`, `is_active`.
-  - Organization-scoped email uniqueness and foreign key isolation.
-  - Recipient linking: matches unique verified global recipient account on normalized email; ambiguous or unmatched records remain cleanly unlinked.
-- **Backend APIs (`/api/v1/audience/`):**
-  - `GET/POST /api/v1/audience/`: Search, ordering, pagination, and multi-field filtering (`django-filters`).
-  - `GET/PATCH/DELETE /api/v1/audience/<id>/`: Detail, update, and deletion.
-  - `PATCH /api/v1/audience/<id>/status/`: Fast status toggle (`is_active`).
-  - `POST /api/v1/audience/import/`: Multipart or raw text CSV parser with required column validation (`full_name`, `email`), in-file and database duplicate detection, atomic batch persistence, and structured validation error reports.
-- **Frontend UI & Components:**
-  - Replaced `AudienceShell` with complete `AudienceManagement` interface.
-  - Data table with search, language filters, status filters, pagination, recipient link badges, and action buttons.
-  - Add/Edit contact modal using React Hook Form + Zod validation with server error feedback.
-  - CSV Import modal with file upload, raw text fallback, format specifications, and error detail list.
+#### Work Area 1: Reusable Prompt Templates & Parameterized Content Generation
+- Implemented `PromptTemplateEngine` in `ai_service/app/services/prompt_templates.py` with parameterization for message category (`AWARENESS`, `EMERGENCY`, `EDUCATIONAL`, `ORGANIZATIONAL`), tone (`URGENT`, `FORMAL`, `EMPATHETIC`, `INFORMATIVE`), length limits (SMS 160 chars, Push 100 chars, WhatsApp 1024 chars, Email 5000 chars), and iterative regeneration directives.
+- Integrated Gemini 3.8 Flash model (`gemini-3.8-flash`) via `GeminiClient` returning structured subject and body payloads.
 
-### Stage 3: Audience Segmentation (Task 05)
-- **Backend Model & Evaluator:**
-  - `AudienceSegment` model with JSON `criteria` field and unique constraint on `(organization, name)`.
-  - Strict server-side `evaluator.py`: validates allowed fields (`age`, `gender`, `occupation`, `preferred_language`, `state`, `district`, `city`, `is_active`), allowed operators (`exact`, `iexact`, `icontains`, `gte`, `lte`, `in`), and builds dynamic Django ORM `Q` queries combining rules with `AND` or `OR` group logic. Rejects injection attempts and unsupported fields with structured 400 Bad Request.
-  - Dynamic preview endpoint `/api/v1/segments/preview/` returning matching count and sample audience records without persisting the segment.
-  - Full CRUD endpoints `/api/v1/segments/` and `/api/v1/segments/<id>/`.
-  - Tenant isolation strictly enforced on all queries and operations.
-- **Frontend UI & Components:**
-  - Replaced `SegmentsShell` with `SegmentsManagement` at `/app/segments`.
-  - Saved segment cards with live matching count badges, logical combinator chips, and edit/delete actions.
-  - Interactive Segment Builder Dialog: rule rows with dynamic operator choices based on field type (numerical, boolean, string), Add/Remove condition buttons, AND/OR toggle group, and live Server-Side Preview evaluation showing matched contacts.
+#### Work Area 2: 13-Language Multilingual Translation Engine & Multi-Variant Fan-Out (Expanded to Include Urdu RTL)
+- Verified 100% standard NMT translation support across all 13 approved Indian languages (`TRANSLATION_MAX_TARGET_LANGUAGES=12`): English (`en`), Hindi (`hi`), Urdu (`ur`, `urd_Arab`, RTL), Bengali (`bn`), Marathi (`mr`), Telugu (`te`), Tamil (`ta`), Kannada (`kn`), Malayalam (`ml`), Gujarati (`gu`), Punjabi (`pa`), Odia (`or`), Assamese (`as`).
+- Celery worker `execute_ai_task` automatically performs multilingual fan-out across requested target languages, persisting translated variants atomically into `CampaignContent` records linked via `parent_content` and normalizing legacy display-name language values (`'English'` -> `'en'`).
+- Multi-tier Cost Protection Engine (`CostGuard`, `TranslationCache`, `InFlightDeduplicator`) enforces unicode character counting, SHA-256 deduplication, daily/monthly spend limits, and default-disabled state (`TRANSLATION_ENABLED=false`).
+- Zero-cost static frontend UI dictionaries implemented for `en`, `ur` (`dir="rtl"`), `hi`, `bn`, and `as` via global navbar `LanguageSelector` + `I18nProvider` persisted via `PATCH /api/v1/me/`; pending UI dictionaries (`mr`, `te`, `ta`, `kn`, `ml`, `gu`, `pa`, `or`) show explicit fallback notices.
 
-### Stage 4: Campaign Planning, Assignments & Approvals (Task 06)
-- **Backend Models & State Machine:**
-  - `Campaign` model with `campaign_type` choices (`AWARENESS`, `EMERGENCY`, `EDUCATIONAL`, `ORGANIZATIONAL`), status lifecycle (`DRAFT`, `IN_REVIEW`, `APPROVED`, `REJECTED`, `SCHEDULED`, `RUNNING`, `COMPLETED`, `CANCELLED`), `starts_at`, `ends_at`, `objectives`, and audit timestamps.
-  - `CampaignSegment` through table linking campaigns to multiple saved `AudienceSegment` instances, enforcing same-tenant consistency.
-  - `CampaignAssignment` through table assigning staff memberships (Communication Specialists) to campaigns within the organization.
-  - Server-enforced lifecycle transitions:
-    - `submit_for_review`: DRAFT/REJECTED &rarr; IN_REVIEW (Org Admin or Campaign Manager).
-    - `approve_campaign`: IN_REVIEW &rarr; APPROVED (Org Admin only, prevents creator self-approval when another Org Admin exists).
-    - `reject_campaign`: IN_REVIEW &rarr; REJECTED (Org Admin only, requires mandatory feedback reason).
-    - Read visibility for Communication Specialists restricted strictly to campaigns assigned to them.
-- **Backend APIs (`/api/v1/campaigns/`):**
-  - Full CRUD endpoints with multi-field search, pagination, status filtering, category filtering, and ordering.
-  - Action endpoints: `submit/`, `approve/`, `reject/`, `assignments/`.
-- **Frontend UI & Components:**
-  - Replaced `CampaignsShell` with `CampaignManagement` at `/app/campaigns`.
-  - Card-based campaign list with category badges, status chips, timeline dates, and estimated audience reach calculated dynamically across assigned segments.
-  - Plan New Campaign dialog with segment multi-select cards showing matching contacts.
-  - Review & Approval modal for Organization Administrators with approval and rejection feedback mechanisms.
-  - Specialist Assignment modal for assigning staff members.
+#### Work Area 3: Audience Demographic Personalization
+- Implemented demographic adaptation engine in `ai_service/app/services/sentiment_engine.py` with tailored phrasing profiles:
+  - `rural`: colloquial, practical, highly accessible vernacular vocabulary.
+  - `urban_youth`: concise, dynamic, modern civic tone.
+  - `elderly`: respectful, clear, structured, reassuring language.
+- Demographic targets saved directly to `CampaignContent.demographic_target` and accessible via `POST /api/v1/generate/personalized`.
 
-### Stage 5: Reusable Communication Templates & Content Copying (Task 07)
-- **Backend Models & Catalog (`apps/templates`, `apps/campaigns`):**
-  - `CommunicationTemplate` model with `(organization, name)` uniqueness, category choices (`AWARENESS`, `EMERGENCY`, `EDUCATIONAL`, `ORGANIZATIONAL`), channel types list, subject, body template, placeholders JSON list, created by staff user, timestamps.
-  - Whitelist-enforced `placeholders.py` validating `{recipient_name, organization_name, campaign_title, preferred_language, state, city, date, contact_info}`. Disallows arbitrary template execution or script injection.
-  - Interactive render & preview endpoints: `/api/v1/templates/<id>/preview/`, `/api/v1/templates/render-preview/`, `/api/v1/templates/catalog/`.
-  - `CampaignTemplate` association model recording selection history.
-  - `CampaignContent` model storing independent campaign-specific subject and body variants.
-  - **Critical Rule Enforced:** `CampaignContent` contains NO foreign key to `CommunicationTemplate`. When a reusable template is selected via `/api/v1/campaigns/<id>/select-template/`, its text is independently snapshotted into `CampaignContent`. Later edits to the source template NEVER mutate campaign content.
-- **Backend APIs (`/api/v1/templates/`, `/api/v1/campaigns/<id>/contents/`):**
-  - Full template CRUD with category and channel filtering, ordering, and pagination.
-  - Template selection endpoint copying template content to campaign-specific content with language variant tagging.
-  - Direct campaign content update and retrieval endpoints.
-- **Frontend UI & Components:**
-  - Replaced `TemplatesShell` with `TemplateManagement` at `/app/templates`.
-  - Template cards displaying category badges, supported channels, subject line, placeholder pills, and live preview actions.
-  - Create/Edit Template dialog with live placeholder click-to-insert controls, category/channel pickers, and instant preview rendering.
-  - Integrated "Select Template" modal in Campaign Management enabling campaign managers and assigned specialists to populate campaign content from the library.
+#### Work Area 4: Sentiment, Tone & Reading Ease Optimization
+- Implemented multi-dimensional sentiment and tone analyzer in `ai_service/app/services/sentiment_engine.py`:
+  - Flesch reading ease scoring calibrated for Indian public awareness readability.
+  - Formality, empathy, and urgency scoring (0.0 to 1.0).
+  - Detected tone classification (`INFORMATIVE`, `URGENT`, `EMPATHETIC`, `FORMAL`, `CASUAL`).
+  - Actionable improvement suggestions returned on `POST /api/v1/analyze/sentiment-tone`.
+- Endpoint `POST /api/v1/campaigns/<id>/contents/<content_id>/sentiment/` enables one-click dashboard analysis.
 
-### Stage 6: Full-Stack Integration & Milestone 1 Acceptance Verification (Task 08)
-- Comprehensive end-to-end integration test suite `backend/tests/test_m1_integration.py` verifying all 12 stages of the complete user journey:
-  1. Multi-organization setup and admin provisioning.
-  2. Recipient registration and global identity creation.
-  3. Audience record management, status toggling, and CSV batch import with recipient linking.
-  4. Audience segmentation with server-side query evaluation and live matching count preview.
-  5. Campaign creation linked to saved audience segments.
-  6. Campaign specialist assignment and scoped visibility.
-  7. Campaign review submission and administrator approval workflow.
-  8. Communication template creation with placeholder syntax validation and live preview.
-  9. Campaign template selection and independent content copy creation.
-  10. Content immutability verification: modifying the reusable template does not mutate campaign content.
-  11. Recipient security boundary: non-staff tokens receive HTTP 403 on staff/org endpoints.
-  12. Cross-tenant isolation verification: Org A cannot read or mutate Org B data.
-- **Verification Metrics:**
-  - Backend Pytest: **37/37 tests passing (100%)**.
-  - Frontend Vitest: **40/40 tests passing (100%)** across 10 test suites.
-  - TypeScript `tsc --noEmit`: 0 errors.
-  - Vite production build: 0 errors (clean bundle in 1.24s).
+#### Work Area 5: Automated Quality & Compliance Validation & Human Review/Approval Workflow
+- Automated Compliance Engine in `ai_service/app/services/compliance_engine.py`:
+  - Strict channel-specific character bounds.
+  - Non-partisan language validation (flagging partisan bias or electioneering words).
+  - Emergency helpline detection (mandating helpline inclusion for emergency alerts).
+  - Overall quality score (0–100) and automated status (`PASSED`, `FLAGGED`, `FAILED`).
+- Human Review & Approval Workflow in Django `backend/apps/campaigns/`:
+  - Two-tier approval gate: Communication Specialists can submit content for review (`approval_status='PENDING_REVIEW'`), but cannot approve or reject (HTTP 403 Forbidden).
+  - Only Organization Administrators and Campaign Managers can approve (`APPROVED`) or request changes (`REVISION_REQUIRED`).
+  - Evaluated via `POST /api/v1/campaigns/<id>/contents/<content_id>/review/` and `POST /api/v1/campaigns/<id>/contents/<content_id>/evaluate/`.
+- Interactive Frontend Content Studio (`frontend/src/features/campaigns/CampaignContentStudio.tsx`):
+  - Multilingual variants viewer across all 12 languages with filter pills.
+  - Inline display of approval status, compliance badge, quality score, sentiment metrics, and demographic target.
+  - "Generate with AI" modal with 12 language checkboxes, tone/length selectors, and regeneration directives.
+  - "Personalize for Audience" dialog and "Submit/Review" dialogs with role-based action gating.
+
+#### Verification Metrics (100% Pass Rate Across All Tiers — Re-run Post Final Code Edits)
+- `backend/tests/`: **56/56 tests passing (100%)** (`pytest backend/tests/ -q`) + `makemigrations --check --dry-run` (`No changes detected`)
+- `ai_service/tests/`: **41/41 tests passing (100%)** (`pytest ai_service/tests -v`)
+- `frontend/`: **49/49 Vitest tests passing across 13 suites (100%)**, `tsc --noEmit` (0 errors), `vite build` clean
+- **Total Suite:** **146/146 tests passing (0 failures, 0 skipped)**.
+- **Real Browser E2E Verification (Isolated Chrome Context, 4/4 Journeys Passed):**
+  - **Journey 1:** Auth/Recipient navbar Globe language selector, Urdu `ur` RTL (`dir="rtl"`), Hindi `hi` switch & reload persistence (fixed `MultiActorTokenRefreshView` HTTP 500 bug on recipient refresh tokens), English/Urdu switching.
+  - **Journey 2:** Template Management 13-language `<Select>` dropdown & Urdu RTL translated preview; Campaign Content Studio variant pills (`'English'` normalization), Inspect Quality (`/evaluate/` 200), Tone & Reading Ease (`/sentiment/` 200), Demographic Adapt (`rural` 201->completed), Hindi & Urdu live NMT variant translation, AI Generator `POST /api/v1/ai-tasks/` 201 dispatch, Two-tier Approve (`/review/` 200), and M3-compatible Demo In-App Alert delivery (`/send-demo/` 201 to `citizen@example.org`).
+  - **Journey 3:** Communication Specialist (`specialist@example.org`) Dashboard + `/app/campaigns` access (fixed `segmentsApi.list()` 403 bug by guarding with `canManage`) + `Submit for Review` (`PENDING_REVIEW`) without Approve/Reject visibility.
+  - **Journey 4:** Recipient `/portal/communications` dynamic preferred-language delivery (`ur` RTL -> `hi` LTR -> `ta` transparent UI & message fallback notices -> `ur` Mark as Read & reload persistence).
+  - Visual screenshot proof retained under `images/antigravity/` (16 screenshots covering both pre-fix failures and post-fix passes).
 
 ## 2. Current Work
-- **Milestone 1 is COMPLETE.**
-- Awaiting kickoff authorization for **Milestone 2: AI Content Generation & Multilingual Communication Engine**.
+- Completed all Milestone 2 tasks (Tasks 01 through 07, Work Areas 1 through 5).
+- Executed controlled live verification for Gemini 3.8 Flash (`gemini-3.8-flash`) and Google Cloud Translation (Standard NMT).
+- Ready for Milestone 3: Multi-Channel Distribution & Engagement Analytics Platform.
 
-## 3. Pending Work (Upcoming Milestones)
-- **Milestone 2:** AI Content Generation & Multilingual Communication Engine (FastAPI AI microservice, LLM content drafting, Indian language translation, tone/sentiment adaptation, Celery task pipeline).
-- **Milestone 3:** Multi-Channel Distribution & Engagement Analytics (Email, SMS, WhatsApp, Web, Push simulated adapters, delivery tracking, feedback collection).
-- **Milestone 4:** System Integration, Testing & Project Finalization (E2E load testing, final polish, presentation & documentation).
+## 3. Pending Work (Milestone 3 & Milestone 4)
+- **Milestone 3:** Multi-Channel Distribution & Engagement Analytics Platform:
+  - Simulated channel distribution adapters (Email, SMS, WhatsApp Business API, Web Broadcast, Push Notifications).
+  - Scheduled dispatch engine and delivery tracking (`QUEUED`, `SENT`, `DELIVERED`, `FAILED`).
+  - Retry mechanism with bounded exponential backoff for delivery failures.
+  - Engagement metrics collection (open rates, click rates, delivery receipts, feedback sentiment).
+  - Analytics dashboards and exportable delivery reports.
+- **Milestone 4:** System Integration, Testing & Project Finalization:
+  - End-to-end integration across all 4 milestones.
+  - Performance, stress, and security audit.
+  - Final documentation, user manual, and presentation demo.
 
-## 4. Known Issues & Blockers
-- None. All Milestone 1 requirements, architectural rules, and test gates are 100% green.
+## 4. Live AI Provider Verification Status
+- **Google Cloud Translation Standard NMT:** **LIVE VERIFIED & OPERATIONAL**
+  - Authenticated and verified via Google Cloud Translation v3 across all **12 non-English Indian target languages** (`hi`, `ur`, `bn`, `mr`, `te`, `ta`, `kn`, `ml`, `gu`, `pa`, `or`, `as`), including live Hindi (`hi`) and Urdu (`ur`, RTL) translations via the browser Content Studio & Template Preview flows.
+  - SHA-256 caching verified (`cache_hit: true` with 0 billable chars).
+  - CostGuard daily tracking remained safely under the 50,000 daily character cap (45,216/50,000 tracked across UI dictionary generation + E2E browser testing runs).
+- **Google Gemini 3.8 Flash (`gemini-3.8-flash`):** **AUTHENTICATED & LIVE VERIFIED (Subject to Upstream 503 Demand Spikes)**
+  - **Credential presence & configuration:** Verified (`GEMINI_API_KEY` loaded, model strictly `gemini-3.8-flash`).
+  - **Live generation behavior:** Confirmed both HTTP `200 OK` live generation responses (observed cleanly with `timeout=95` in Celery `AIServiceClient`) and intermittent upstream Google `503 UNAVAILABLE` high-demand spikes during browser E2E testing.
+  - **Error handling & recovery:** Verified (`AIServiceClient` timeout raised to 95s for `CONTENT_GENERATION`; transient 503/504 errors classified as `AITransientError` with bounded retries and zero DB corruption).
+  - **Model integrity:** Model identifier strictly preserved as `gemini-3.8-flash` without fallback or substitution.

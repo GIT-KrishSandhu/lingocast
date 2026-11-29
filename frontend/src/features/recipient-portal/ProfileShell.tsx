@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   Paper,
@@ -17,33 +17,29 @@ import { RecipientUser } from '@/types/auth';
 import { authApi } from '@/api/auth';
 import { updateUser } from '@/features/auth/authSlice';
 import { Check, Save, User } from 'lucide-react';
-
-const INDIAN_LANGUAGES = [
-  'English',
-  'Hindi',
-  'Bengali',
-  'Marathi',
-  'Telugu',
-  'Tamil',
-  'Gujarati',
-  'Urdu',
-  'Kannada',
-  'Odia',
-  'Malayalam',
-  'Punjabi',
-  'Assamese',
-];
+import { SUPPORTED_LANGUAGES, normalizeLanguageCode } from '@/i18n/languages';
+import { useI18n } from '@/i18n';
 
 export const ProfileShell: React.FC = () => {
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
   const recipient = user as RecipientUser;
+  const { t } = useI18n();
 
   const [fullName, setFullName] = useState(recipient?.full_name || '');
   const [phone, setPhone] = useState(recipient?.phone || '');
   const [preferredLanguage, setPreferredLanguage] = useState(
-    recipient?.preferred_language || 'English'
+    normalizeLanguageCode(recipient?.preferred_language || 'en')
   );
+
+  // Keep profile dropdown synchronized with global navbar language selector changes
+  useEffect(() => {
+    if (recipient) {
+      setFullName(recipient.full_name || '');
+      setPhone(recipient.phone || '');
+      setPreferredLanguage(normalizeLanguageCode(recipient.preferred_language || 'en'));
+    }
+  }, [recipient?.full_name, recipient?.phone, recipient?.preferred_language]);
 
   const [isSaving, setIsSaving] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -63,7 +59,7 @@ export const ProfileShell: React.FC = () => {
       });
 
       dispatch(updateUser(response.user));
-      setSuccessMessage('Your profile details have been saved successfully.');
+      setSuccessMessage(t('portal.profileSaved'));
     } catch (err: unknown) {
       const errorMsg =
         (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
@@ -77,8 +73,8 @@ export const ProfileShell: React.FC = () => {
   return (
     <Box>
       <PageHeader
-        title="Recipient Profile"
-        subtitle="Manage your contact details and preferred delivery languages across all subscribed channels."
+        title={t('portal.profileTitle')}
+        subtitle={t('portal.profileSubtitle')}
       />
 
       <Paper variant="outlined" sx={{ p: 4, maxWidth: 640 }}>
@@ -86,10 +82,10 @@ export const ProfileShell: React.FC = () => {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <User size={24} color="#2A1A0E" />
             <Typography variant="h6" fontWeight={600}>
-              Account Details
+              {t('portal.accountDetails')}
             </Typography>
           </Box>
-          <Chip label="Verified Account" size="small" variant="outlined" color="primary" />
+          <Chip label={t('portal.verifiedAccount')} size="small" variant="outlined" color="primary" />
         </Box>
 
         {successMessage && (
@@ -116,7 +112,7 @@ export const ProfileShell: React.FC = () => {
                 fullWidth
                 required
                 id="full_name"
-                label="Full Name"
+                label={t('auth.fullName')}
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 InputLabelProps={{ shrink: true }}
@@ -127,7 +123,7 @@ export const ProfileShell: React.FC = () => {
               <TextField
                 fullWidth
                 id="email"
-                label="Email Address"
+                label={t('auth.email')}
                 value={recipient?.email || ''}
                 InputProps={{ readOnly: true }}
                 InputLabelProps={{ shrink: true }}
@@ -139,7 +135,7 @@ export const ProfileShell: React.FC = () => {
               <TextField
                 fullWidth
                 id="phone"
-                label="Phone Number"
+                label={t('auth.phone')}
                 placeholder="+91..."
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -152,14 +148,14 @@ export const ProfileShell: React.FC = () => {
                 fullWidth
                 select
                 id="preferred_language"
-                label="Preferred Language"
+                label={t('auth.preferredLanguage')}
                 value={preferredLanguage}
                 onChange={(e) => setPreferredLanguage(e.target.value)}
                 InputLabelProps={{ shrink: true }}
               >
-                {INDIAN_LANGUAGES.map((lang) => (
-                  <MenuItem key={lang} value={lang}>
-                    {lang}
+                {SUPPORTED_LANGUAGES.map((lang) => (
+                  <MenuItem key={lang.code} value={lang.code}>
+                    {lang.native} ({lang.name})
                   </MenuItem>
                 ))}
               </TextField>
@@ -174,7 +170,7 @@ export const ProfileShell: React.FC = () => {
               disabled={isSaving}
               startIcon={isSaving ? <CircularProgress size={18} color="inherit" /> : <Save size={18} />}
             >
-              {isSaving ? 'Saving Changes...' : 'Save Changes'}
+              {isSaving ? t('common.savingChanges') : t('common.saveChanges')}
             </Button>
           </Box>
         </Box>

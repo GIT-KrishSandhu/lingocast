@@ -32,11 +32,14 @@ import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { logoutThunk } from '@/features/auth/authSlice';
 import { OrgSwitcher } from '@/features/organizations/OrgSwitcher';
 import { StaffRole } from '@/types/auth';
+import { LanguageSelector } from '@/components/LanguageSelector';
+import { useI18n } from '@/i18n';
+import { TranslationKey } from '@/i18n/dictionaries/en';
 
 const DRAWER_WIDTH = 250;
 
 interface NavItem {
-  label: string;
+  labelKey: TranslationKey;
   path: string;
   icon: React.ReactNode;
   allowedRoles: StaffRole[];
@@ -44,37 +47,37 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   {
-    label: 'Dashboard',
+    labelKey: 'nav.dashboard',
     path: '/app/dashboard',
     icon: <LayoutDashboard size={20} />,
     allowedRoles: ['ORG_ADMIN', 'CAMPAIGN_MANAGER', 'COMMUNICATION_SPECIALIST'],
   },
   {
-    label: 'Audience Records',
+    labelKey: 'nav.audience',
     path: '/app/audience',
     icon: <Users size={20} />,
     allowedRoles: ['ORG_ADMIN', 'CAMPAIGN_MANAGER'],
   },
   {
-    label: 'Audience Segments',
+    labelKey: 'nav.segments',
     path: '/app/segments',
     icon: <PieChart size={20} />,
     allowedRoles: ['ORG_ADMIN', 'CAMPAIGN_MANAGER'],
   },
   {
-    label: 'Campaigns',
+    labelKey: 'nav.campaigns',
     path: '/app/campaigns',
     icon: <Megaphone size={20} />,
-    allowedRoles: ['ORG_ADMIN', 'CAMPAIGN_MANAGER'],
+    allowedRoles: ['ORG_ADMIN', 'CAMPAIGN_MANAGER', 'COMMUNICATION_SPECIALIST'],
   },
   {
-    label: 'Templates Library',
+    labelKey: 'nav.templates',
     path: '/app/templates',
     icon: <FileText size={20} />,
     allowedRoles: ['ORG_ADMIN', 'CAMPAIGN_MANAGER', 'COMMUNICATION_SPECIALIST'],
   },
   {
-    label: 'Team & Permissions',
+    labelKey: 'nav.team',
     path: '/app/team',
     icon: <UserCog size={20} />,
     allowedRoles: ['ORG_ADMIN'],
@@ -90,6 +93,7 @@ export const StaffLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, activeOrganization } = useAppSelector((state) => state.auth);
+  const { t, isRtl } = useI18n();
 
   const currentRole = activeOrganization?.role;
 
@@ -119,10 +123,10 @@ export const StaffLayout: React.FC = () => {
         />
         <Box>
           <Typography variant="subtitle1" fontWeight={700} lineHeight={1.2}>
-            LingoCast
+            {t('app.name')}
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            Staff Workspace
+            {t('app.staffWorkspace')}
           </Typography>
         </Box>
       </Box>
@@ -158,7 +162,7 @@ export const StaffLayout: React.FC = () => {
                   {item.icon}
                 </ListItemIcon>
                 <ListItemText
-                  primary={item.label}
+                  primary={t(item.labelKey)}
                   primaryTypographyProps={{ fontSize: '0.875rem', fontWeight: isSelected ? 600 : 500 }}
                 />
               </ListItemButton>
@@ -170,7 +174,7 @@ export const StaffLayout: React.FC = () => {
       <Divider />
       <Box sx={{ p: 2, backgroundColor: 'background.default' }}>
         <Typography variant="caption" color="text.secondary" display="block">
-          Active Role
+          {t('common.activeRole')}
         </Typography>
         <Chip
           label={currentRole ? currentRole.replace('_', ' ') : 'No Role'}
@@ -190,7 +194,8 @@ export const StaffLayout: React.FC = () => {
         position="fixed"
         sx={{
           width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
-          ml: { md: `${DRAWER_WIDTH}px` },
+          marginInlineStart: { md: `${DRAWER_WIDTH}px` },
+          insetInlineStart: 0,
         }}
       >
         <Toolbar sx={{ justifyContent: 'space-between', gap: 2 }}>
@@ -201,7 +206,7 @@ export const StaffLayout: React.FC = () => {
                 aria-label="open drawer"
                 edge="start"
                 onClick={handleDrawerToggle}
-                sx={{ mr: 1 }}
+                sx={{ marginInlineEnd: 1 }}
               >
                 <Menu size={20} />
               </IconButton>
@@ -209,8 +214,9 @@ export const StaffLayout: React.FC = () => {
             <OrgSwitcher />
           </Box>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <Box sx={{ textAlign: 'right', display: { xs: 'none', sm: 'block' } }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <LanguageSelector />
+            <Box sx={{ textAlign: 'end', display: { xs: 'none', sm: 'block' } }}>
               <Typography variant="body2" fontWeight={600}>
                 {user?.full_name}
               </Typography>
@@ -225,7 +231,7 @@ export const StaffLayout: React.FC = () => {
               startIcon={<LogOut size={16} />}
               onClick={handleLogout}
             >
-              Sign out
+              {t('common.signOut')}
             </Button>
           </Box>
         </Toolbar>
@@ -241,6 +247,7 @@ export const StaffLayout: React.FC = () => {
         {isMobile ? (
           <Drawer
             variant="temporary"
+            anchor={isRtl ? 'right' : 'left'}
             open={mobileOpen}
             onClose={handleDrawerToggle}
             ModalProps={{ keepMounted: true }}
@@ -254,6 +261,7 @@ export const StaffLayout: React.FC = () => {
         ) : (
           <Drawer
             variant="permanent"
+            anchor={isRtl ? 'right' : 'left'}
             sx={{
               display: { xs: 'none', md: 'block' },
               '& .MuiDrawer-paper': { boxSizing: 'border-box', width: DRAWER_WIDTH },

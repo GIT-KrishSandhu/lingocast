@@ -1,8 +1,8 @@
 from rest_framework import status, permissions
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
-from rest_framework_simplejwt.views import TokenRefreshView, TokenVerifyView
 from apps.authentication.models import StaffUser, Recipient
 from apps.organizations.models import OrganizationMembership, MembershipStatus, StaffRole
 from apps.authentication.serializers import (
@@ -197,4 +197,52 @@ class MeView(APIView):
             'actor_type': actor_type,
             'user': user_data,
         })
+
+
+class MultiActorTokenRefreshView(APIView):
+    """
+    Refresh endpoint supporting both StaffUser and Recipient tokens without
+    querying AUTH_USER_MODEL (StaffUser) for recipient refresh tokens.
+    """
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        raw_refresh = request.data.get('refresh')
+        if not raw_refresh:
+            return Response(
+                {'refresh': ['This field is required.']},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            token = RefreshToken(raw_refresh)
+        except TokenError:
+            return Response(
+                {'detail': 'Token is invalid or expired', 'code': 'token_not_valid'},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+
+        actor_type = token.get('actor_type', 'staff')
+        user_id = token.get('user_id')
+        if not user_id:
+            return Response(
+                {'detail': 'Token contained no recognizable user identification', 'code': 'token_not_valid'},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+
+        model_cls = Recipient if actor_type == 'recipient' else StaffUser
+        try:
+            user = model_cls.objects.get(id=user_id, is_active=True)
+        except model_cls.DoesNotExist:
+            return Response(
+                {'detail': 'User not found or inactive.', 'code': 'token_not_valid'},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+
+        rotated = generate_tokens_for_user(user, actor_type)
+        return Response({
+            'access': rotated['access'],
+            'refresh': rotated['refresh'],
+        }, status=status.HTTP_200_OK)
+
 

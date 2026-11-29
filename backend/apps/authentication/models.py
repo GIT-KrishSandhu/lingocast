@@ -25,6 +25,7 @@ class StaffUserManager(BaseUserManager):
 class StaffUser(AbstractBaseUser, PermissionsMixin, TimeStampedUUIDModel):
     email = models.EmailField(unique=True, max_length=255, db_index=True)
     full_name = models.CharField(max_length=255)
+    preferred_language = models.CharField(max_length=50, default='en')
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
 

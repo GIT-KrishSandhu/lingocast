@@ -28,6 +28,7 @@ import {
 } from '@mui/material';
 import { PageHeader } from '@/components/PageHeader';
 import { useAppSelector } from '@/app/hooks';
+import { useI18n } from '@/i18n';
 import { organizationsApi } from '@/api/organizations';
 import { StaffMemberDetail, StaffRole, MembershipStatus } from '@/types/auth';
 import {
@@ -56,6 +57,7 @@ const ROLE_ICONS: Record<StaffRole, React.ReactNode> = {
 
 export const TeamManagement: React.FC = () => {
   const { activeOrganization, user } = useAppSelector((state) => state.auth);
+  const { t } = useI18n();
 
   const [staffList, setStaffList] = useState<StaffMemberDetail[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -217,11 +219,11 @@ export const TeamManagement: React.FC = () => {
   return (
     <Box>
       <PageHeader
-        title="Team & Access Control"
-        subtitle={`Manage staff accounts, assign tenant-scoped roles, and configure permissions for ${activeOrganization?.name}.`}
+        title={t('team.title')}
+        subtitle={`${t('team.subtitle')} (${activeOrganization?.name || 'LingoCast'})`}
         breadcrumbs={[
-          { label: 'Workspace', path: '/app/dashboard' },
-          { label: 'Team & Access' },
+          { label: t('nav.workspace'), path: '/app/dashboard' },
+          { label: t('nav.team') },
         ]}
         action={
           <Button
@@ -230,7 +232,7 @@ export const TeamManagement: React.FC = () => {
             startIcon={<UserPlus size={18} />}
             onClick={handleOpenAddModal}
           >
-            Add Staff Member
+            {t('team.addMember')}
           </Button>
         }
       />
@@ -345,7 +347,7 @@ export const TeamManagement: React.FC = () => {
             sx={{ flex: 1, maxWidth: 400 }}
           />
           <Box sx={{ flex: 1 }} />
-          <Tooltip title="Refresh staff list">
+          <Tooltip title={t('team.refreshList')}>
             <IconButton onClick={fetchStaff} disabled={isLoading}>
               <RefreshCw size={18} />
             </IconButton>
@@ -358,12 +360,12 @@ export const TeamManagement: React.FC = () => {
         <Table>
           <TableHead sx={{ backgroundColor: '#FEF3E2' }}>
             <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Staff Member</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Role</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Joined</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{t('team.staffMember')}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{t('team.role')}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{t('common.status')}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{t('team.joined')}</TableCell>
               <TableCell align="right" sx={{ fontWeight: 600 }}>
-                Actions
+                {t('common.actions')}
               </TableCell>
             </TableRow>
           </TableHead>

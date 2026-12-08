@@ -1,6 +1,6 @@
 # Implementation Status — LingoCast
 
-Last updated: Milestone 1 & Milestone 2 integration, localization/RTL fixes, and all four E2E browser journeys are **verified against live local PostgreSQL/Redis/Celery/FastAPI/React servers**. **146/146 automated tests passing** (`56` backend + `41` AI service + `49` frontend Vitest). Ready for Milestone 3 (Multi-Channel Distribution & Engagement Analytics Platform).
+Last updated: Milestone 1, Milestone 2, and **Milestone 3 (Stage 0–4)** complete and verified. **Standalone Synthetic Data Reset & Generation Exercise** executed on local `lingocast_db` (**172/172 automated tests passing**: `70` backend + `42` AI service + `60` frontend Vitest + live browser E2E). Milestone 4 (System Integration, Load/Security Testing & Project Finalization) is next upon owner authorization.
 
 ## 1. Completed Work
 
@@ -51,10 +51,10 @@ All 6 Stages (0 through 6) of Milestone 1 are complete, with 37 backend tests, 4
   - "Personalize for Audience" dialog and "Submit/Review" dialogs with role-based action gating.
 
 #### Verification Metrics (100% Pass Rate Across All Tiers — Re-run Post Final Code Edits)
-- `backend/tests/`: **56/56 tests passing (100%)** (`pytest backend/tests/ -q`) + `makemigrations --check --dry-run` (`No changes detected`)
-- `ai_service/tests/`: **41/41 tests passing (100%)** (`pytest ai_service/tests -v`)
-- `frontend/`: **49/49 Vitest tests passing across 13 suites (100%)**, `tsc --noEmit` (0 errors), `vite build` clean
-- **Total Suite:** **146/146 tests passing (0 failures, 0 skipped)**.
+- `backend/tests/`: **65/65 tests passing (100%)** (`PYTHONPATH=. ./.venv/bin/pytest -q`) + `makemigrations --check --dry-run` (`No changes detected`)
+- `ai_service/tests/`: **42/42 tests passing (100%)** (`PYTHONPATH=. ./.venv/bin/pytest tests -q`)
+- `frontend/`: **52/52 Vitest tests passing across 15 suites (100%)**, `tsc --noEmit` (0 errors), `vite build` clean
+- **Total Suite:** **159/159 tests passing (0 failures, 0 skipped)**.
 - **Real Browser E2E Verification (Isolated Chrome Context, 4/4 Journeys Passed):**
   - **Journey 1:** Auth/Recipient navbar Globe language selector, Urdu `ur` RTL (`dir="rtl"`), Hindi `hi` switch & reload persistence (fixed `MultiActorTokenRefreshView` HTTP 500 bug on recipient refresh tokens), English/Urdu switching.
   - **Journey 2:** Template Management 13-language `<Select>` dropdown & Urdu RTL translated preview; Campaign Content Studio variant pills (`'English'` normalization), Inspect Quality (`/evaluate/` 200), Tone & Reading Ease (`/sentiment/` 200), Demographic Adapt (`rural` 201->completed), Hindi & Urdu live NMT variant translation, AI Generator `POST /api/v1/ai-tasks/` 201 dispatch, Two-tier Approve (`/review/` 200), and M3-compatible Demo In-App Alert delivery (`/send-demo/` 201 to `citizen@example.org`).

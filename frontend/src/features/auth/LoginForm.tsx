@@ -137,7 +137,7 @@ export const LoginForm: React.FC = () => {
         startIcon={<LogIn size={18} />}
         sx={{ mt: 3, mb: 2 }}
       >
-        {isLoading ? 'Signing in...' : 'Sign In'}
+        {isLoading ? t('common.loading') : t('common.signIn')}
       </Button>
 
       <Box sx={{ textAlign: 'center', mt: 2 }}>

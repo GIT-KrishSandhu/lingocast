@@ -41,6 +41,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadingState } from '@/components/LoadingState';
 import { useAppSelector } from '@/app/hooks';
+import { useI18n } from '@/i18n';
 import { campaignsApi } from '@/api/campaigns';
 import { segmentsApi } from '@/api/segments';
 import { templatesApi } from '@/api/templates';
@@ -49,6 +50,7 @@ import { Campaign, CampaignType, CampaignStatus } from '@/types/campaign';
 import { AudienceSegment } from '@/types/segment';
 import { CommunicationTemplate, CampaignContent } from '@/types/template';
 import { CampaignContentStudio } from './CampaignContentStudio';
+import { CampaignDistributionDialog } from './CampaignDistributionDialog';
 
 const CAMPAIGN_TYPE_LABELS: Record<CampaignType, string> = {
   AWARENESS: 'Public Awareness Drive',
@@ -77,6 +79,7 @@ const STATUS_CHIP_COLORS: Record<CampaignStatus, 'default' | 'warning' | 'succes
 
 export const CampaignManagement: React.FC = () => {
   const { activeOrganization } = useAppSelector((state) => state.auth);
+  const { t, language } = useI18n();
   const userRole = activeOrganization?.role;
 
   const canManage = userRole === 'ORG_ADMIN' || userRole === 'CAMPAIGN_MANAGER';
@@ -115,6 +118,10 @@ export const CampaignManagement: React.FC = () => {
   // Specialist Assignment Dialog State
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
   const [assignCampaign, setAssignCampaign] = useState<Campaign | null>(null);
+
+  // Multi-Channel Distribution Dialog State (M3 Stage 2)
+  const [distDialogOpen, setDistDialogOpen] = useState(false);
+  const [distCampaign, setDistCampaign] = useState<Campaign | null>(null);
 
   // Campaign Content Dialog State
   const [contentDialogOpen, setContentDialogOpen] = useState(false);
@@ -342,11 +349,11 @@ export const CampaignManagement: React.FC = () => {
   return (
     <Box>
       <PageHeader
-        title="Awareness Campaigns"
-        subtitle={`Planning, review, and execution of public awareness initiatives for ${activeOrganization?.name}.`}
+        title={t('camp.title')}
+        subtitle={`${t('camp.subtitle')} (${activeOrganization?.name || 'LingoCast'})`}
         breadcrumbs={[
-          { label: 'Workspace', path: '/app/dashboard' },
-          { label: 'Campaigns' },
+          { label: t('nav.workspace'), path: '/app/dashboard' },
+          { label: t('nav.campaigns') },
         ]}
         action={
           canManage ? (
@@ -355,14 +362,14 @@ export const CampaignManagement: React.FC = () => {
               startIcon={<Plus size={18} />}
               onClick={handleOpenCreate}
             >
-              New Campaign
+              {t('camp.newCampaign')}
             </Button>
           ) : undefined
         }
       />
 
       {apiError && (
-        <Alert severity="error" sx={{ mb: 3 }} action={<Button size="small" onClick={loadData}>Retry</Button>}>
+        <Alert severity="error" sx={{ mb: 3 }} action={<Button size="small" onClick={loadData}>{t('common.retry')}</Button>}>
           {apiError}
         </Alert>
       )}
@@ -374,7 +381,7 @@ export const CampaignManagement: React.FC = () => {
             <TextField
               fullWidth
               size="small"
-              placeholder="Search campaigns by title, description or objectives..."
+              placeholder={t('common.search')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               InputProps={{
@@ -391,11 +398,11 @@ export const CampaignManagement: React.FC = () => {
               select
               fullWidth
               size="small"
-              label="Status"
+              label={t('common.status')}
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
             >
-              <MenuItem value="">All Statuses</MenuItem>
+              <MenuItem value="">{t('common.status')}</MenuItem>
               <MenuItem value="DRAFT">Draft</MenuItem>
               <MenuItem value="IN_REVIEW">In Review</MenuItem>
               <MenuItem value="APPROVED">Approved</MenuItem>
@@ -407,11 +414,11 @@ export const CampaignManagement: React.FC = () => {
               select
               fullWidth
               size="small"
-              label="Campaign Type"
+              label={t('camp.campaignType')}
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
             >
-              <MenuItem value="">All Categories</MenuItem>
+              <MenuItem value="">{t('camp.campaignType')}</MenuItem>
               <MenuItem value="AWARENESS">Public Awareness Drive</MenuItem>
               <MenuItem value="EMERGENCY">Emergency Alert</MenuItem>
               <MenuItem value="EDUCATIONAL">Educational Notification</MenuItem>
@@ -423,13 +430,13 @@ export const CampaignManagement: React.FC = () => {
 
       {/* Campaigns List */}
       {isLoading ? (
-        <LoadingState message="Loading campaign initiatives..." />
+        <LoadingState message={t('common.loading')} />
       ) : campaigns.length === 0 ? (
         <EmptyState
           icon={<Megaphone size={48} />}
-          title="No Campaigns Found"
-          description="Plan public awareness drives, emergency alerts, educational notifications, or announcements targeted to defined audience segments."
-          actionLabel={canManage ? 'Draft First Campaign' : undefined}
+          title={t('camp.noCampaigns')}
+          description={t('camp.subtitle')}
+          actionLabel={canManage ? (language === 'en' ? 'Draft First Campaign' : t('camp.newCampaign')) : undefined}
           onAction={canManage ? handleOpenCreate : undefined}
         />
       ) : (
@@ -533,6 +540,24 @@ export const CampaignManagement: React.FC = () => {
                       >
                         Content ({camp.contents?.length || 0})
                       </Button>
+
+                      {canManage &&
+                        (camp.status === 'APPROVED' ||
+                          camp.status === 'SCHEDULED' ||
+                          camp.status === 'RUNNING') && (
+                          <Button
+                            variant="contained"
+                            color="secondary"
+                            size="small"
+                            startIcon={<Send size={15} />}
+                            onClick={() => {
+                              setDistCampaign(camp);
+                              setDistDialogOpen(true);
+                            }}
+                          >
+                            {t('dist.distributeCampaign')}
+                          </Button>
+                        )}
                     </Stack>
                   </Box>
 
@@ -901,6 +926,13 @@ export const CampaignManagement: React.FC = () => {
         availableTemplates={availableTemplates}
         onSelectTemplate={handleSelectTemplateForCampaign}
         userRole={userRole}
+      />
+
+      <CampaignDistributionDialog
+        open={distDialogOpen}
+        campaign={distCampaign}
+        onClose={() => setDistDialogOpen(false)}
+        onDistributionUpdated={loadData}
       />
     </Box>
   );

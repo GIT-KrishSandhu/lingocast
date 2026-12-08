@@ -272,3 +272,47 @@ def test_mock_provider_continues_to_function(client, valid_auth_headers, monkeyp
     assert data["provider"] == "mock"
     assert "[TA]" in data["translated_text"]
 
+
+@pytest.mark.asyncio
+async def test_google_cloud_protects_and_restores_multiple_placeholders():
+    """Placeholders must be protected with translate=no during NMT and restored cleanly."""
+    from app.services.translation.google_cloud import (
+        GoogleCloudTranslationProvider,
+        protect_placeholders,
+        restore_placeholders,
+    )
+
+    src = "Dear {{ recipient_name }}, {{ organization_name }} is in {{ city }}, {{ state }}."
+    prepared, mime_type, tokens = protect_placeholders(src)
+    assert mime_type == "text/html"
+    assert len(tokens) == 4
+    assert '<span translate="no">{{ recipient_name }}</span>' in prepared
+
+    provider = GoogleCloudTranslationProvider(project_id="test-proj")
+    mock_translation = MagicMock()
+    mock_translation.translated_text = (
+        'प्रिय <span translate="no">{{ recipient_name }}</span>, '
+        '<span translate="no">{{ organization_name }}</span> '
+        '<span translate="no">{{ city }}</span>, '
+        '<span translate="no">{{ state }}</span> में है।'
+    )
+    mock_response = MagicMock()
+    mock_response.translations = [mock_translation]
+
+    mock_client = MagicMock()
+    mock_client.translate_text.return_value = mock_response
+    provider._client = mock_client
+
+    req = TranslationRequest(text=src, source_language="en", target_language="hi")
+    res = await provider.translate(req)
+
+    call_req = mock_client.translate_text.call_args.kwargs["request"]
+    assert call_req["mime_type"] == "text/html"
+    assert "{{ recipient_name }}" in res.translated_text
+    assert "{{ organization_name }}" in res.translated_text
+    assert "{{ city }}" in res.translated_text
+    assert "{{ state }}" in res.translated_text
+    assert "<span" not in res.translated_text
+    assert restore_placeholders(mock_translation.translated_text, tokens) == res.translated_text
+
+

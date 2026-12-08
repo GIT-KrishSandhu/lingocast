@@ -8,6 +8,7 @@ import { RecipientUser } from '@/types/auth';
 import { useI18n } from '@/i18n';
 import { getLanguageMeta } from '@/i18n/languages';
 import { portalApi, RecipientCommunicationItem } from '@/api/portal';
+import { channelsApi } from '@/api/channels';
 
 export const RecipientDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -17,6 +18,7 @@ export const RecipientDashboard: React.FC = () => {
 
   const [commsCount, setCommsCount] = useState(0);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [subscribedCount, setSubscribedCount] = useState(0);
   const [recentItems, setRecentItems] = useState<RecipientCommunicationItem[]>([]);
 
   useEffect(() => {
@@ -28,6 +30,15 @@ export const RecipientDashboard: React.FC = () => {
         setCommsCount(res.count || 0);
         setUnreadCount(res.unread_count || 0);
         setRecentItems(res.results || []);
+      })
+      .catch(() => {
+        // Keep clean fallback count
+      });
+    channelsApi
+      .getSubscriptions()
+      .then((res) => {
+        if (!active) return;
+        setSubscribedCount(res.active_count || 0);
       })
       .catch(() => {
         // Keep clean fallback count
@@ -80,7 +91,7 @@ export const RecipientDashboard: React.FC = () => {
                 <Radio size={20} color="#2A1A0E" />
               </Box>
               <Typography variant="h4" fontWeight={700}>
-                0
+                {subscribedCount}
               </Typography>
               <Typography variant="caption" color="text.secondary">
                 {t('portal.activePublicChannels')}

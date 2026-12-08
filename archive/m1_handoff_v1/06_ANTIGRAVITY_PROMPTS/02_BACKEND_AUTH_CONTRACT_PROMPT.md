@@ -1,0 +1,5 @@
+# Antigravity Task 02 — Backend Authentication Contract (Coordinate with Frontend)
+
+Use this task when backend auth endpoints do not yet exist or do not match `04_API_CONTRACTS/API_CONTRACT_BASELINE.md`.
+
+Implement Django/DRF authentication for staff and recipients with Simple JWT. Staff roles are organization-scoped memberships; recipients are global identities. Staff registration is not public; organization administrators provision staff and memberships. Recipient registration is public. Implement `/api/v1/auth/token/`, `/auth/token/refresh/`, `/auth/logout/`, `/auth/register/`, `/me/`, `/organizations/mine/` and `/organizations/active/` as specified in the API baseline. Validate active memberships server-side and ensure all organization data is tenant-scoped. Add tests for role separation, invalid credentials, inactive users/memberships, refresh/logout behavior, cross-tenant access denial and recipient isolation. Do not add social login or external identity providers. If a security detail is not specified, choose a secure Django/SimpleJWT default and document it.

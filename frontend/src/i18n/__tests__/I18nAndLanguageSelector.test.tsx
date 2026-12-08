@@ -3,7 +3,8 @@ import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/re
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer, { updateUser } from '@/features/auth/authSlice';
-import { I18nProvider, useI18n, hasCompleteDictionary } from '@/i18n';
+import { I18nProvider, useI18n, hasCompleteDictionary, getMissingTranslationKeys } from '@/i18n';
+import { SUPPORTED_LANGUAGES } from '@/i18n/languages';
 import { LanguageSelector } from '@/components/LanguageSelector';
 import { authApi } from '@/api/auth';
 
@@ -95,7 +96,7 @@ describe('I18nProvider & LanguageSelector', () => {
     });
   });
 
-  it('marks pending UI dictionary languages honestly and falls back to English strings', async () => {
+  it('provides complete 13-language dictionary parity with zero missing or empty keys and renders Tamil UI', async () => {
     (authApi.updateProfile as any).mockResolvedValueOnce({
       user: { id: 'u1', email: 'citizen@example.org', preferred_language: 'ta' },
     });
@@ -104,8 +105,11 @@ describe('I18nProvider & LanguageSelector', () => {
       user: { id: 'u1', email: 'citizen@example.org', preferred_language: 'en' },
     });
 
-    expect(hasCompleteDictionary('ur')).toBe(true);
-    expect(hasCompleteDictionary('ta')).toBe(false);
+    expect(SUPPORTED_LANGUAGES).toHaveLength(13);
+    for (const lang of SUPPORTED_LANGUAGES) {
+      expect(hasCompleteDictionary(lang.code)).toBe(true);
+      expect(getMissingTranslationKeys(lang.code)).toEqual([]);
+    }
 
     render(
       <Provider store={store}>
@@ -120,9 +124,9 @@ describe('I18nProvider & LanguageSelector', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('active-lang')).toHaveTextContent('ta');
-      expect(screen.getByTestId('dict-ready')).toHaveTextContent('false');
+      expect(screen.getByTestId('dict-ready')).toHaveTextContent('true');
       expect(screen.getByTestId('active-dir')).toHaveTextContent('ltr');
-      expect(screen.getByTestId('sign-in-label')).toHaveTextContent('Sign In');
+      expect(screen.getByTestId('sign-in-label')).toHaveTextContent('உள்நுழைய');
     });
   });
 

@@ -10,6 +10,7 @@ import { SegmentsManagement } from '@/features/segments/SegmentsManagement';
 import { CampaignManagement } from '@/features/campaigns/CampaignManagement';
 import { TemplateManagement } from '@/features/templates/TemplateManagement';
 import { TeamManagement } from '@/features/team/TeamManagement';
+import { AnalyticsDashboard } from '@/features/analytics/AnalyticsDashboard';
 import { RecipientDashboard } from '@/features/recipient-portal/RecipientDashboard';
 import { ChannelDiscoveryShell } from '@/features/recipient-portal/ChannelDiscoveryShell';
 import { CommunicationsShell } from '@/features/recipient-portal/CommunicationsShell';
@@ -90,6 +91,16 @@ export const router = createBrowserRouter([
             allowedRoles={['ORG_ADMIN', 'CAMPAIGN_MANAGER', 'COMMUNICATION_SPECIALIST']}
           >
             <TemplateManagement />
+          </RoleGuard>
+        ),
+      },
+      {
+        path: 'analytics',
+        element: (
+          <RoleGuard
+            allowedRoles={['ORG_ADMIN', 'CAMPAIGN_MANAGER', 'COMMUNICATION_SPECIALIST']}
+          >
+            <AnalyticsDashboard />
           </RoleGuard>
         ),
       },

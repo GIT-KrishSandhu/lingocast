@@ -1,7 +1,9 @@
+import html
 import logging
 import os
+import re
 import time
-from typing import Optional, Any
+from typing import Any, List, Optional, Tuple
 from app.config import settings
 from app.schemas.translation import TranslationRequest, TranslationResponse
 from app.services.translation.base import TranslationProviderInterface
@@ -17,6 +19,50 @@ from app.services.translation.cost_guard import (
 )
 
 logger = logging.getLogger("lingocast.ai_service.google_cloud")
+
+PLACEHOLDER_PATTERN = re.compile(r"\{\{\s*([a-zA-Z0-9_]+)\s*\}\}")
+SPAN_RESTORE_PATTERN = re.compile(
+    r'<span[^>]*translate=["\']?no["\']?[^>]*>(.*?)</span>',
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def protect_placeholders(text: str) -> Tuple[str, str, List[str]]:
+    """
+    Protect whitelisted {{ placeholder }} tokens from being translated by Google NMT.
+    Returns (prepared_text, mime_type, original_tokens).
+    If no placeholders are present, returns raw text with text/plain unchanged.
+    """
+    if not text or not PLACEHOLDER_PATTERN.search(text):
+        return text, "text/plain", []
+
+    tokens: List[str] = []
+    parts: List[str] = []
+    last_idx = 0
+    for match in PLACEHOLDER_PATTERN.finditer(text):
+        parts.append(html.escape(text[last_idx : match.start()], quote=False))
+        canonical = f"{{{{ {match.group(1)} }}}}"
+        tokens.append(canonical)
+        parts.append(f'<span translate="no">{canonical}</span>')
+        last_idx = match.end()
+    parts.append(html.escape(text[last_idx:], quote=False))
+    return "".join(parts), "text/html", tokens
+
+
+def restore_placeholders(translated_text: str, expected_tokens: List[str]) -> str:
+    """
+    Restore protected <span translate="no">{{ token }}</span> blocks back to plain
+    {{ token }} placeholders and unescape HTML entities.
+    """
+    if not expected_tokens:
+        return translated_text
+
+    unwrapped = SPAN_RESTORE_PATTERN.sub(lambda m: m.group(1), translated_text)
+    restored = html.unescape(unwrapped)
+
+    # Normalize spacing inside restored placeholders back to canonical {{ token }}
+    restored = PLACEHOLDER_PATTERN.sub(lambda m: f"{{{{ {m.group(1)} }}}}", restored)
+    return restored
 
 
 class GoogleCloudTranslationConfigurationError(Exception):
@@ -165,14 +211,16 @@ class GoogleCloudTranslationProvider(TranslationProviderInterface):
         last_error = None
         max_retries = 3
 
+        prepared_text, mime_type, expected_tokens = protect_placeholders(request.text)
+
         for attempt in range(1, max_retries + 1):
             try:
                 # Prepare Google Cloud Translation request
                 # Standard NMT model
                 api_request = {
                     "parent": parent,
-                    "contents": [request.text],
-                    "mime_type": "text/plain",
+                    "contents": [prepared_text],
+                    "mime_type": mime_type,
                     "source_language_code": request.source_language,
                     "target_language_code": request.target_language,
                 }
@@ -192,7 +240,10 @@ class GoogleCloudTranslationProvider(TranslationProviderInterface):
                 if not response.translations:
                     raise GoogleCloudTranslationProviderError("Empty response from Google Cloud Translation API")
 
-                translated_text = response.translations[0].translated_text
+                translated_text = restore_placeholders(
+                    response.translations[0].translated_text,
+                    expected_tokens,
+                )
 
                 # Build response schema
                 result = TranslationResponse(

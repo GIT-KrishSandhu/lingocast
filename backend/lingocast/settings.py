@@ -40,6 +40,9 @@ INSTALLED_APPS = [
     'apps.campaigns',
     'apps.templates',
     'apps.ai',
+    'apps.channels',
+    'apps.distributions',
+    'apps.engagement',
 ]
 
 MIDDLEWARE = [

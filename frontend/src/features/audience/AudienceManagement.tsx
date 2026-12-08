@@ -43,6 +43,7 @@ import * as z from 'zod';
 import { PageHeader } from '@/components/PageHeader';
 import { LoadingState } from '@/components/LoadingState';
 import { EmptyState } from '@/components/EmptyState';
+import { useI18n } from '@/i18n';
 import { audienceApi } from '@/api/audience';
 import { AudienceRecord, AudienceRecordInput, AudienceImportResult } from '@/types/audience';
 import { useAppSelector } from '@/app/hooks';
@@ -79,6 +80,7 @@ type AudienceFormData = z.infer<typeof audienceSchema>;
 
 export const AudienceManagement: React.FC = () => {
   const { activeOrganization } = useAppSelector((state) => state.auth);
+  const { t } = useI18n();
 
   // Table state
   const [records, setRecords] = useState<AudienceRecord[]>([]);
@@ -263,11 +265,11 @@ export const AudienceManagement: React.FC = () => {
   return (
     <Box>
       <PageHeader
-        title="Audience Records"
-        subtitle={`Centralized contact and recipient repository for ${activeOrganization?.name}.`}
+        title={t('aud.title')}
+        subtitle={`${t('aud.subtitle')} (${activeOrganization?.name || 'LingoCast'})`}
         breadcrumbs={[
-          { label: 'Workspace', path: '/app/dashboard' },
-          { label: 'Audience Records' },
+          { label: t('nav.workspace'), path: '/app/dashboard' },
+          { label: t('aud.title') },
         ]}
         action={
           <Box sx={{ display: 'flex', gap: 1.5 }}>
@@ -281,21 +283,21 @@ export const AudienceManagement: React.FC = () => {
                 setImportDialogOpen(true);
               }}
             >
-              Import CSV
+              {t('aud.importCsv')}
             </Button>
             <Button
               variant="contained"
               startIcon={<Plus size={18} />}
               onClick={handleOpenCreate}
             >
-              Add Contact
+              {t('aud.addContact')}
             </Button>
           </Box>
         }
       />
 
       {apiError && (
-        <Alert severity="error" sx={{ mb: 3 }} action={<Button size="small" onClick={loadAudience}>Retry</Button>}>
+        <Alert severity="error" sx={{ mb: 3 }} action={<Button size="small" onClick={loadAudience}>{t('common.retry')}</Button>}>
           {apiError}
         </Alert>
       )}
@@ -379,17 +381,13 @@ export const AudienceManagement: React.FC = () => {
 
       {/* Main Table or Loading/Empty State */}
       {isLoading ? (
-        <LoadingState message="Loading audience records from database..." />
+        <LoadingState message={t('common.loading')} />
       ) : records.length === 0 ? (
         <EmptyState
           icon={<FileSpreadsheet size={48} />}
-          title="No Audience Records Found"
-          description={
-            search || languageFilter || statusFilter !== 'all'
-              ? 'No contacts match the specified filter criteria. Clear filters to see all contacts.'
-              : 'Your organization currently has no audience contacts. Add your first contact manually or import a batch via CSV.'
-          }
-          actionLabel="Add First Contact"
+          title={t('aud.noRecords')}
+          description={t('aud.subtitle')}
+          actionLabel={t('aud.addContact')}
           onAction={handleOpenCreate}
         />
       ) : (
@@ -398,14 +396,14 @@ export const AudienceManagement: React.FC = () => {
             <Table aria-label="audience records table">
               <TableHead sx={{ backgroundColor: 'background.default' }}>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 600 }}>Full Name</TableCell>
-                  <TableCell sx={{ fontWeight: 600 }}>Email Address</TableCell>
-                  <TableCell sx={{ fontWeight: 600 }}>Phone</TableCell>
-                  <TableCell sx={{ fontWeight: 600 }}>Location</TableCell>
-                  <TableCell sx={{ fontWeight: 600 }}>Language</TableCell>
-                  <TableCell sx={{ fontWeight: 600 }}>Recipient Account</TableCell>
-                  <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
-                  <TableCell align="right" sx={{ fontWeight: 600 }}>Actions</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>{t('auth.fullName')}</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>{t('auth.email')}</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>{t('auth.phone')}</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>{t('aud.location')}</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>{t('common.language')}</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>{t('aud.recipientAccount')}</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>{t('common.status')}</TableCell>
+                  <TableCell align="right" sx={{ fontWeight: 600 }}>{t('common.actions')}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>

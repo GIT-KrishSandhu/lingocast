@@ -4,16 +4,18 @@ import { PageHeader } from '@/components/PageHeader';
 import { Users, Megaphone, FileText, UserCog, CheckCircle, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks';
+import { useI18n } from '@/i18n';
 
 export const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { activeOrganization } = useAppSelector((state) => state.auth);
+  const { t } = useI18n();
 
   return (
     <Box>
       <PageHeader
-        title={`${activeOrganization?.name || 'Organization'} — Administrator Console`}
-        subtitle="Manage organization staff, approve campaigns, oversee audience records and communication policies."
+        title={`${activeOrganization?.name || 'LingoCast'} — ${t('dash.adminConsole')}`}
+        subtitle={t('dash.adminSubtitle')}
         action={
           <Button
             variant="contained"
@@ -21,7 +23,7 @@ export const AdminDashboard: React.FC = () => {
             startIcon={<UserCog size={18} />}
             onClick={() => navigate('/app/team')}
           >
-            Manage Team
+            {t('dash.manageTeam')}
           </Button>
         }
       />
@@ -32,14 +34,13 @@ export const AdminDashboard: React.FC = () => {
           <ShieldCheck size={24} color="#16a34a" />
           <Box sx={{ flex: 1 }}>
             <Typography variant="subtitle2" color="success.dark" fontWeight={600}>
-              Tenant Isolation Enforced
+              {t('dash.tenantIsolationTitle')}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              All audience records, campaigns, segments, and staff memberships are isolated strictly to{' '}
-              <strong>{activeOrganization?.name}</strong>.
+              {t('dash.adminSubtitle')} (<strong>{activeOrganization?.name}</strong>)
             </Typography>
           </Box>
-          <Chip label="Tenant Scope: Active" color="success" size="small" variant="outlined" />
+          <Chip label={t('dash.tenantActive')} color="success" size="small" variant="outlined" />
         </CardContent>
       </Card>
 
@@ -50,7 +51,7 @@ export const AdminDashboard: React.FC = () => {
             <CardContent>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                 <Typography variant="body2" color="text.secondary">
-                  Audience Records
+                  {t('nav.audience')}
                 </Typography>
                 <Users size={20} color="#2A1A0E" />
               </Box>
@@ -58,7 +59,7 @@ export const AdminDashboard: React.FC = () => {
                 0
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                Registered contacts in database
+                {t('dash.totalAudience')}
               </Typography>
             </CardContent>
           </Card>
@@ -69,7 +70,7 @@ export const AdminDashboard: React.FC = () => {
             <CardContent>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                 <Typography variant="body2" color="text.secondary">
-                  Active Campaigns
+                  {t('dash.activeCampaigns')}
                 </Typography>
                 <Megaphone size={20} color="#2A1A0E" />
               </Box>
@@ -77,7 +78,7 @@ export const AdminDashboard: React.FC = () => {
                 0
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                0 Pending Admin Approval
+                {t('dash.pendingApprovals')}
               </Typography>
             </CardContent>
           </Card>
@@ -88,7 +89,7 @@ export const AdminDashboard: React.FC = () => {
             <CardContent>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                 <Typography variant="body2" color="text.secondary">
-                  Templates Library
+                  {t('nav.templates')}
                 </Typography>
                 <FileText size={20} color="#2A1A0E" />
               </Box>
@@ -96,7 +97,7 @@ export const AdminDashboard: React.FC = () => {
                 0
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                Multilingual templates
+                {t('dash.reusableTemplates')}
               </Typography>
             </CardContent>
           </Card>
@@ -107,15 +108,15 @@ export const AdminDashboard: React.FC = () => {
             <CardContent>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                 <Typography variant="body2" color="text.secondary">
-                  Staff Members
+                  {t('dash.staffMembers')}
                 </Typography>
                 <UserCog size={20} color="#2A1A0E" />
               </Box>
               <Typography variant="h4" fontWeight={700}>
-                Active
+                {t('aud.active')}
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                Admin access enabled
+                {t('dash.tenantActive')}
               </Typography>
             </CardContent>
           </Card>
@@ -128,16 +129,15 @@ export const AdminDashboard: React.FC = () => {
           <Card sx={{ height: '100%' }}>
             <CardContent>
               <Typography variant="h6" gutterBottom fontWeight={600}>
-                Campaign Approval Gate
+                {t('dash.reviewCampaigns')}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Campaign Managers submit campaigns for review. As Organization Administrator, your review and
-                approval are required before campaigns can be scheduled or distributed.
+                {t('dash.adminSubtitle')}
               </Typography>
               <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px dashed #cbd5e1', textAlign: 'center' }}>
                 <CheckCircle size={32} color="#94a3b8" style={{ marginBottom: 8 }} />
                 <Typography variant="body2" color="text.secondary">
-                  No campaigns currently awaiting review.
+                  {t('dash.pendingApprovals')}: 0
                 </Typography>
               </Box>
             </CardContent>
@@ -148,10 +148,10 @@ export const AdminDashboard: React.FC = () => {
           <Card sx={{ height: '100%' }}>
             <CardContent>
               <Typography variant="h6" gutterBottom fontWeight={600}>
-                Quick Administrative Actions
+                {t('dash.quickActions')}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Jump directly to organization modules:
+                {t('nav.workspace')}
               </Typography>
 
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
@@ -162,7 +162,7 @@ export const AdminDashboard: React.FC = () => {
                   startIcon={<Users size={18} />}
                   onClick={() => navigate('/app/audience')}
                 >
-                  Manage Audience Records & Import CSV
+                  {t('dash.manageAudience')}
                 </Button>
                 <Button
                   variant="outlined"
@@ -171,7 +171,7 @@ export const AdminDashboard: React.FC = () => {
                   startIcon={<Megaphone size={18} />}
                   onClick={() => navigate('/app/campaigns')}
                 >
-                  View All Organization Campaigns
+                  {t('dash.openCampaigns')}
                 </Button>
                 <Button
                   variant="outlined"
@@ -180,7 +180,7 @@ export const AdminDashboard: React.FC = () => {
                   startIcon={<FileText size={18} />}
                   onClick={() => navigate('/app/templates')}
                 >
-                  Manage Organization Templates Library
+                  {t('dash.manageTemplates')}
                 </Button>
                 <Button
                   variant="outlined"
@@ -189,7 +189,7 @@ export const AdminDashboard: React.FC = () => {
                   startIcon={<UserCog size={18} />}
                   onClick={() => navigate('/app/team')}
                 >
-                  Manage Team Members & Access Roles
+                  {t('dash.manageTeam')}
                 </Button>
               </Box>
             </CardContent>

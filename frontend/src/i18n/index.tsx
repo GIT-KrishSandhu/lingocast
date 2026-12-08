@@ -5,6 +5,14 @@ import { urDictionary } from './dictionaries/ur';
 import { hiDictionary } from './dictionaries/hi';
 import { bnDictionary } from './dictionaries/bn';
 import { asDictionary } from './dictionaries/as';
+import { mrDictionary } from './dictionaries/mr';
+import { teDictionary } from './dictionaries/te';
+import { taDictionary } from './dictionaries/ta';
+import { knDictionary } from './dictionaries/kn';
+import { mlDictionary } from './dictionaries/ml';
+import { guDictionary } from './dictionaries/gu';
+import { paDictionary } from './dictionaries/pa';
+import { orDictionary } from './dictionaries/or';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { authApi } from '@/api/auth';
 import { updateUser } from '@/features/auth/authSlice';
@@ -15,6 +23,14 @@ const LOCAL_DICTIONARIES: Record<string, TranslationDictionary> = {
   hi: hiDictionary,
   bn: bnDictionary,
   as: asDictionary,
+  mr: mrDictionary,
+  te: teDictionary,
+  ta: taDictionary,
+  kn: knDictionary,
+  ml: mlDictionary,
+  gu: guDictionary,
+  pa: paDictionary,
+  or: orDictionary,
 };
 
 export function hasCompleteDictionary(langCode: string): boolean {

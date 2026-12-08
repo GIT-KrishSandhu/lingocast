@@ -41,6 +41,7 @@ import {
 } from '@/types/segment';
 import { AudienceRecord } from '@/types/audience';
 import { useAppSelector } from '@/app/hooks';
+import { useI18n } from '@/i18n';
 
 const INDIAN_LANGUAGES = [
   'English',
@@ -76,6 +77,7 @@ const DEFAULT_CONDITION: SegmentCondition = {
 
 export const SegmentsManagement: React.FC = () => {
   const { activeOrganization } = useAppSelector((state) => state.auth);
+  const { t, language } = useI18n();
 
   const [segments, setSegments] = useState<AudienceSegment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -278,11 +280,11 @@ export const SegmentsManagement: React.FC = () => {
   return (
     <Box>
       <PageHeader
-        title="Audience Segments"
-        subtitle={`Target rule groups and cohort builder for ${activeOrganization?.name}.`}
+        title={t('seg.title')}
+        subtitle={`${t('seg.subtitle')} (${activeOrganization?.name || 'LingoCast'})`}
         breadcrumbs={[
-          { label: 'Workspace', path: '/app/dashboard' },
-          { label: 'Audience Segments' },
+          { label: t('nav.workspace'), path: '/app/dashboard' },
+          { label: t('seg.title') },
         ]}
         action={
           <Button
@@ -290,25 +292,25 @@ export const SegmentsManagement: React.FC = () => {
             startIcon={<Plus size={18} />}
             onClick={handleOpenCreate}
           >
-            Create Segment
+            {t('seg.newSegment')}
           </Button>
         }
       />
 
       {apiError && (
-        <Alert severity="error" sx={{ mb: 3 }} action={<Button size="small" onClick={loadSegments}>Retry</Button>}>
+        <Alert severity="error" sx={{ mb: 3 }} action={<Button size="small" onClick={loadSegments}>{t('common.retry')}</Button>}>
           {apiError}
         </Alert>
       )}
 
       {isLoading ? (
-        <LoadingState message="Loading saved audience segments..." />
+        <LoadingState message={t('common.loading')} />
       ) : segments.length === 0 ? (
         <EmptyState
           icon={<PieChart size={48} />}
-          title="No Saved Audience Segments"
-          description="Create custom targeting rules combining language, location, demographics, and age with AND/OR logic to target awareness campaigns."
-          actionLabel="Create First Segment"
+          title={t('seg.noSegments')}
+          description={t('seg.subtitle')}
+          actionLabel={language === 'en' ? 'Create First Segment' : t('seg.newSegment')}
           onAction={handleOpenCreate}
         />
       ) : (

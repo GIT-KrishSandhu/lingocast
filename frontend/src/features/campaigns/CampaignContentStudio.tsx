@@ -141,14 +141,27 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
   const [sendDemoLoading, setSendDemoLoading] = useState(false);
   const [loadingRecipients, setLoadingRecipients] = useState(false);
 
-  const pollTimersRef = useRef<number[]>([]);
+  const pollTimersRef = useRef<Map<string, number>>(new Map());
+  const isMountedRef = useRef<boolean>(true);
+
+  const clearAllPollTimers = () => {
+    pollTimersRef.current.forEach((id) => window.clearTimeout(id));
+    pollTimersRef.current.clear();
+  };
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
-      pollTimersRef.current.forEach((id) => window.clearInterval(id));
-      pollTimersRef.current = [];
+      isMountedRef.current = false;
+      clearAllPollTimers();
     };
   }, []);
+
+  useEffect(() => {
+    if (!open) {
+      clearAllPollTimers();
+    }
+  }, [open]);
 
   const canApprove = userRole === 'ORG_ADMIN' || userRole === 'CAMPAIGN_MANAGER';
 
@@ -183,39 +196,62 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
     setSelectedTargetLanguages(SUPPORTED_LANGUAGES.map((l) => l.code));
   };
 
-  // Generic Task Poller
+  // Generic Task Poller: 3s initial interval, 1.5x exponential backoff capped at 15s, 5-min max budget
   const startPollingTask = (
     taskId: string,
-    maxAttempts: number,
-    intervalMs: number,
+    maxDurationMs: number,
+    initialDelayMs: number,
     onTick: (attempt: number, status: string) => void,
     onCompleted: () => Promise<void>,
     onFailed: (reason: string) => void
   ) => {
+    // Prevent duplicate polling loops for the same taskId
+    const existingTimer = pollTimersRef.current.get(taskId);
+    if (existingTimer !== undefined) {
+      window.clearTimeout(existingTimer);
+      pollTimersRef.current.delete(taskId);
+    }
+
     let attempts = 0;
-    const timerId = window.setInterval(async () => {
-      attempts += 1;
-      try {
-        const statusRes = await aiApi.getTaskStatus(taskId);
-        if (statusRes.status === 'COMPLETED') {
-          window.clearInterval(timerId);
-          await onCompleted();
-        } else if (statusRes.status === 'FAILED') {
-          window.clearInterval(timerId);
-          onFailed(statusRes.error_detail || 'Background task failed.');
-        } else {
-          onTick(attempts, statusRes.status);
-          if (attempts >= maxAttempts) {
-            window.clearInterval(timerId);
-            onFailed('Task polling timed out while waiting for background worker.');
+    let currentDelay = Math.max(initialDelayMs, 3000);
+    const startedAt = Date.now();
+
+    const scheduleNext = (delayMs: number) => {
+      const timerId = window.setTimeout(async () => {
+        if (!isMountedRef.current) return;
+        attempts += 1;
+        try {
+          const statusRes = await aiApi.getTaskStatus(taskId);
+          if (!isMountedRef.current) return;
+
+          if (statusRes.status === 'COMPLETED') {
+            pollTimersRef.current.delete(taskId);
+            await onCompleted();
+          } else if (statusRes.status === 'FAILED') {
+            pollTimersRef.current.delete(taskId);
+            onFailed(statusRes.error_detail || 'Background task failed.');
+          } else {
+            onTick(attempts, statusRes.status);
+            if (Date.now() - startedAt >= maxDurationMs) {
+              pollTimersRef.current.delete(taskId);
+              onFailed('Task polling timed out after 5 minutes. Please refresh to check status.');
+            } else {
+              currentDelay = Math.min(Math.round(currentDelay * 1.5), 15000);
+              scheduleNext(currentDelay);
+            }
+          }
+        } catch (err: any) {
+          pollTimersRef.current.delete(taskId);
+          if (isMountedRef.current) {
+            onFailed(extractApiError(err, 'Failed to poll AI task status.'));
           }
         }
-      } catch (err: any) {
-        window.clearInterval(timerId);
-        onFailed(extractApiError(err, 'Failed to poll AI task status.'));
-      }
-    }, intervalMs);
-    pollTimersRef.current.push(timerId);
+      }, delayMs);
+
+      pollTimersRef.current.set(taskId, timerId);
+    };
+
+    scheduleNext(currentDelay);
   };
 
   // Launch AI Generation Task & Poll
@@ -245,8 +281,8 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
 
       startPollingTask(
         taskRes.id,
-        45,
-        2000,
+        300000,
+        3000,
         (attempt, status) => {
           setGenerationProgressMsg(`Processing... (Status: ${status}, check ${attempt})`);
         },
@@ -302,8 +338,8 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
 
       startPollingTask(
         taskRes.id,
-        25,
-        1500,
+        300000,
+        3000,
         () => {},
         async () => {
           setTranslateLoading(false);
@@ -381,8 +417,8 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
 
       startPollingTask(
         taskRes.id,
-        25,
-        1500,
+        300000,
+        3000,
         () => {},
         async () => {
           setPersonalizeLoading(false);

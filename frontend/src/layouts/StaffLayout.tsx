@@ -23,6 +23,7 @@ import {
   PieChart,
   Megaphone,
   FileText,
+  BarChart3,
   UserCog,
   LogOut,
   Menu,
@@ -74,6 +75,12 @@ const NAV_ITEMS: NavItem[] = [
     labelKey: 'nav.templates',
     path: '/app/templates',
     icon: <FileText size={20} />,
+    allowedRoles: ['ORG_ADMIN', 'CAMPAIGN_MANAGER', 'COMMUNICATION_SPECIALIST'],
+  },
+  {
+    labelKey: 'nav.analytics',
+    path: '/app/analytics',
+    icon: <BarChart3 size={20} />,
     allowedRoles: ['ORG_ADMIN', 'CAMPAIGN_MANAGER', 'COMMUNICATION_SPECIALIST'],
   },
   {

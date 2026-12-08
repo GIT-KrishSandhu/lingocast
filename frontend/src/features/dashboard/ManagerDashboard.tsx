@@ -4,16 +4,18 @@ import { PageHeader } from '@/components/PageHeader';
 import { Megaphone, Users, PieChart, PlusCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks';
+import { useI18n } from '@/i18n';
 
 export const ManagerDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { activeOrganization } = useAppSelector((state) => state.auth);
+  const { t } = useI18n();
 
   return (
     <Box>
       <PageHeader
-        title="Campaign Manager Workspace"
-        subtitle={`Planning, segmentation, and campaign lifecycle management for ${activeOrganization?.name}.`}
+        title={t('dash.managerWorkspace')}
+        subtitle={`${t('dash.managerSubtitle')} (${activeOrganization?.name || 'LingoCast'})`}
         action={
           <Button
             variant="contained"
@@ -21,7 +23,7 @@ export const ManagerDashboard: React.FC = () => {
             startIcon={<PlusCircle size={18} />}
             onClick={() => navigate('/app/campaigns')}
           >
-            Create Campaign
+            {t('dash.createCampaign')}
           </Button>
         }
       />
@@ -32,13 +34,13 @@ export const ManagerDashboard: React.FC = () => {
           <Card>
             <CardContent>
               <Typography variant="body2" color="text.secondary">
-                Draft Campaigns
+                {t('dash.draftCampaigns')}
               </Typography>
               <Typography variant="h4" fontWeight={700} sx={{ my: 1 }}>
                 0
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                In preparation
+                {t('camp.title')}
               </Typography>
             </CardContent>
           </Card>
@@ -48,13 +50,13 @@ export const ManagerDashboard: React.FC = () => {
           <Card>
             <CardContent>
               <Typography variant="body2" color="text.secondary">
-                In Review
+                {t('dash.pendingApprovals')}
               </Typography>
               <Typography variant="h4" fontWeight={700} sx={{ my: 1 }}>
                 0
               </Typography>
               <Typography variant="caption" color="warning.main">
-                Submitted to Admin
+                {t('dash.reviewCampaigns')}
               </Typography>
             </CardContent>
           </Card>
@@ -64,13 +66,13 @@ export const ManagerDashboard: React.FC = () => {
           <Card>
             <CardContent>
               <Typography variant="body2" color="text.secondary">
-                Approved & Scheduled
+                {t('dash.approvedCampaigns')}
               </Typography>
               <Typography variant="h4" fontWeight={700} sx={{ my: 1 }}>
                 0
               </Typography>
               <Typography variant="caption" color="success.main">
-                Ready for distribution
+                {t('dash.activeCampaigns')}
               </Typography>
             </CardContent>
           </Card>
@@ -80,13 +82,13 @@ export const ManagerDashboard: React.FC = () => {
           <Card>
             <CardContent>
               <Typography variant="body2" color="text.secondary">
-                Target Segments
+                {t('dash.savedSegments')}
               </Typography>
               <Typography variant="h4" fontWeight={700} sx={{ my: 1 }}>
                 0
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                Configured rule groups
+                {t('seg.title')}
               </Typography>
             </CardContent>
           </Card>
@@ -99,10 +101,10 @@ export const ManagerDashboard: React.FC = () => {
           <Card sx={{ height: '100%' }}>
             <CardContent>
               <Typography variant="h6" gutterBottom fontWeight={600}>
-                Audience & Segmentation Workflow
+                {t('dash.audienceTargeting')}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Segment audience records by demographics, geography, language, and occupation to target awareness communications effectively.
+                {t('seg.subtitle')}
               </Typography>
               <Box sx={{ display: 'flex', gap: 2 }}>
                 <Button
@@ -110,14 +112,14 @@ export const ManagerDashboard: React.FC = () => {
                   startIcon={<Users size={16} />}
                   onClick={() => navigate('/app/audience')}
                 >
-                  Manage Audience
+                  {t('dash.manageAudience')}
                 </Button>
                 <Button
                   variant="outlined"
                   startIcon={<PieChart size={16} />}
                   onClick={() => navigate('/app/segments')}
                 >
-                  Create Segments
+                  {t('dash.openSegments')}
                 </Button>
               </Box>
             </CardContent>
@@ -128,17 +130,17 @@ export const ManagerDashboard: React.FC = () => {
           <Card sx={{ height: '100%' }}>
             <CardContent>
               <Typography variant="h6" gutterBottom fontWeight={600}>
-                Campaign Planning Pipeline
+                {t('dash.campaignPipeline')}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Campaign lifecycle workflow: Draft &rarr; In Review &rarr; Approved &rarr; Scheduled/Running &rarr; Completed.
+                {t('camp.subtitle')}
               </Typography>
               <Button
                 variant="outlined"
                 startIcon={<Megaphone size={16} />}
                 onClick={() => navigate('/app/campaigns')}
               >
-                Go to Campaigns
+                {t('dash.openCampaigns')}
               </Button>
             </CardContent>
           </Card>

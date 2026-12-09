@@ -340,7 +340,7 @@ export const TeamManagement: React.FC = () => {
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <Search size={18} color="#64748b" />
+                  <Search size={18} style={{ opacity: 0.65 }} />
                 </InputAdornment>
               ),
             }}

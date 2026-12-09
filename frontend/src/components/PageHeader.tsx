@@ -54,8 +54,8 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           gap: 2,
         }}
       >
-        <Box>
-          <Typography variant="h4" component="h1">
+        <Box sx={{ minWidth: 0, maxWidth: '100%' }}>
+          <Typography variant="h4" component="h1" sx={{ overflowWrap: 'break-word', wordBreak: 'break-word' }}>
             {title}
           </Typography>
           {subtitle && (

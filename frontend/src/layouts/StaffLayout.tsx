@@ -124,7 +124,7 @@ export const StaffLayout: React.FC = () => {
       <Box sx={{ p: 2, display: 'flex', alignItems: 'center', gap: 1.5 }}>
         <Box
           component="img"
-          src="/lingocast-mark.svg"
+          src="/lingocast-mark.png"
           alt="LingoCast"
           sx={{ height: 28, width: 28 }}
         />
@@ -179,7 +179,7 @@ export const StaffLayout: React.FC = () => {
       </List>
 
       <Divider />
-      <Box sx={{ p: 2, backgroundColor: 'background.default' }}>
+      <Box sx={{ p: 2, backgroundColor: 'background.paper' }}>
         <Typography variant="caption" color="text.secondary" display="block">
           {t('common.activeRole')}
         </Typography>
@@ -203,6 +203,8 @@ export const StaffLayout: React.FC = () => {
           width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
           marginInlineStart: { md: `${DRAWER_WIDTH}px` },
           insetInlineStart: 0,
+          borderTop: '2px solid',
+          borderTopColor: 'secondary.main',
         }}
       >
         <Toolbar sx={{ justifyContent: 'space-between', gap: 2 }}>
@@ -234,9 +236,10 @@ export const StaffLayout: React.FC = () => {
             <Button
               variant="outlined"
               size="small"
-              color="secondary"
+              color="primary"
               startIcon={<LogOut size={16} />}
               onClick={handleLogout}
+              sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}
             >
               {t('common.signOut')}
             </Button>
@@ -285,8 +288,10 @@ export const StaffLayout: React.FC = () => {
         component="main"
         sx={{
           flexGrow: 1,
-          p: 3,
-          width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
+          p: { xs: 2, sm: 3 },
+          width: { xs: '100%', md: `calc(100% - ${DRAWER_WIDTH}px)` },
+          maxWidth: '100%',
+          overflowX: 'hidden',
           mt: '64px',
         }}
       >

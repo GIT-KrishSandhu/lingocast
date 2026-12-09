@@ -7,6 +7,7 @@ import { useAppSelector } from '@/app/hooks';
 import { RecipientUser } from '@/types/auth';
 import { useI18n } from '@/i18n';
 import { getLanguageMeta } from '@/i18n/languages';
+import { tokens } from '@/theme/tokens';
 import { portalApi, RecipientCommunicationItem } from '@/api/portal';
 import { channelsApi } from '@/api/channels';
 
@@ -58,9 +59,9 @@ export const RecipientDashboard: React.FC = () => {
       />
 
       {/* Recipient Identity Model Banner */}
-      <Card sx={{ mb: 4, backgroundColor: '#f8fafc', borderColor: '#e2e8f0' }}>
+      <Card sx={{ mb: 4, backgroundColor: tokens.palette.background.subtle, borderColor: 'divider' }}>
         <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2, py: 2, flexWrap: 'wrap' }}>
-          <ShieldCheck size={24} color="#2A1A0E" />
+          <ShieldCheck size={24} color={tokens.palette.primary.main} />
           <Box sx={{ flex: 1 }}>
             <Typography variant="subtitle2" fontWeight={600}>
               {t('portal.unifiedTitle')}

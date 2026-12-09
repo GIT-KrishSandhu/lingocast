@@ -454,21 +454,23 @@ export const CampaignManagement: React.FC = () => {
                 <Card sx={{ p: 3, borderLeft: '4px solid', borderColor: `${CAMPAIGN_TYPE_COLORS[camp.campaign_type]}.main` }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
                     <Box>
-                      <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
+                      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems={{ xs: 'flex-start', sm: 'center' }} sx={{ mb: 0.5 }} flexWrap="wrap" useFlexGap>
                         <Typography variant="h6" fontWeight={700}>
                           {camp.title}
                         </Typography>
-                        <Chip
-                          label={CAMPAIGN_TYPE_LABELS[camp.campaign_type]}
-                          size="small"
-                          color={CAMPAIGN_TYPE_COLORS[camp.campaign_type]}
-                          variant="outlined"
-                        />
-                        <Chip
-                          label={camp.status.replace('_', ' ')}
-                          size="small"
-                          color={STATUS_CHIP_COLORS[camp.status]}
-                        />
+                        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                          <Chip
+                            label={CAMPAIGN_TYPE_LABELS[camp.campaign_type]}
+                            size="small"
+                            color={CAMPAIGN_TYPE_COLORS[camp.campaign_type]}
+                            variant="outlined"
+                          />
+                          <Chip
+                            label={camp.status.replace('_', ' ')}
+                            size="small"
+                            color={STATUS_CHIP_COLORS[camp.status]}
+                          />
+                        </Stack>
                       </Stack>
                       <Typography variant="caption" color="text.secondary">
                         Created by {camp.created_by_name || 'Staff Member'} on {new Date(camp.created_at).toLocaleDateString()}
@@ -476,7 +478,7 @@ export const CampaignManagement: React.FC = () => {
                     </Box>
 
                     {/* Action Controls */}
-                    <Stack direction="row" spacing={1}>
+                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                       {canManage && (isDraft || isRejected) && (
                         <Button
                           variant="contained"
@@ -519,16 +521,17 @@ export const CampaignManagement: React.FC = () => {
 
                       {canManage && (
                         <Tooltip title="Manage Specialist Assignments">
-                          <IconButton
+                          <Button
                             size="small"
-                            color="info"
+                            variant="outlined"
+                            startIcon={<UserCheck size={15} />}
                             onClick={() => {
                               setAssignCampaign(camp);
                               setAssignDialogOpen(true);
                             }}
                           >
-                            <UserCheck size={16} />
-                          </IconButton>
+                            Assign
+                          </Button>
                         </Tooltip>
                       )}
 
@@ -547,7 +550,7 @@ export const CampaignManagement: React.FC = () => {
                           camp.status === 'RUNNING') && (
                           <Button
                             variant="contained"
-                            color="secondary"
+                            color="info"
                             size="small"
                             startIcon={<Send size={15} />}
                             onClick={() => {

@@ -51,12 +51,18 @@ export const RecipientLayout: React.FC = () => {
   return (
     <Box sx={{ minHeight: '100vh', backgroundColor: 'background.default', display: 'flex', flexDirection: 'column' }}>
       {/* Recipient App Bar */}
-      <AppBar position="sticky">
+      <AppBar
+        position="sticky"
+        sx={{
+          borderTop: '2px solid',
+          borderTopColor: 'secondary.main',
+        }}
+      >
         <Toolbar sx={{ justifyContent: 'space-between' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Box
               component="img"
-              src="/lingocast-mark.svg"
+              src="/lingocast-mark.png"
               alt="LingoCast"
               sx={{ height: 28, width: 28 }}
             />
@@ -95,9 +101,10 @@ export const RecipientLayout: React.FC = () => {
             <Button
               variant="outlined"
               size="small"
-              color="secondary"
+              color="primary"
               startIcon={<LogOut size={16} />}
               onClick={handleLogout}
+              sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}
             >
               {t('common.signOut')}
             </Button>
@@ -114,6 +121,8 @@ export const RecipientLayout: React.FC = () => {
             aria-label="recipient portal navigation"
             textColor="primary"
             indicatorColor="primary"
+            variant="scrollable"
+            scrollButtons="auto"
           >
             <Tab icon={<Home size={16} />} iconPosition="start" label={t('portal.overview')} />
             <Tab icon={<Radio size={16} />} iconPosition="start" label={t('portal.channels')} />

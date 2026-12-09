@@ -244,6 +244,7 @@ class CampaignContent(models.Model):
     reviewed_at = models.DateTimeField(null=True, blank=True)
     review_feedback = models.TextField(blank=True, default='')
     demographic_target = models.CharField(max_length=100, blank=True, default='')
+    whatsapp_template_config = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

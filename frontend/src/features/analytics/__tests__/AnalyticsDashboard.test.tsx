@@ -246,4 +246,65 @@ describe('AnalyticsDashboard Stage 4', () => {
     });
     expect(container.querySelector('[dir="rtl"]')).not.toBeNull();
   });
+
+  it('re-fetches analytics when activeOrganization changes in Redux', async () => {
+    (analyticsApi.getAnalytics as any).mockResolvedValue(SAMPLE_ANALYTICS);
+
+    const store = configureStore({
+      reducer: { auth: authReducer },
+      preloadedState: {
+        auth: {
+          user: {
+            id: 'staff-1',
+            email: 'admin@example.org',
+            full_name: 'Admin User',
+            actor_type: 'staff' as const,
+            preferred_language: 'en',
+            is_active: true,
+          },
+          actorType: 'staff' as const,
+          isAuthenticated: true,
+          isInitialized: true,
+          isLoading: false,
+          error: null,
+          fieldErrors: {},
+          organizations: [
+            { id: 'org-1', name: 'State Health Department', slug: 'shd', role: 'ORG_ADMIN' as const },
+            { id: 'org-2', name: 'State Education Council', slug: 'sec', role: 'ORG_ADMIN' as const },
+          ],
+          memberships: [],
+          permissions: [],
+          activeOrganization: { id: 'org-1', name: 'State Health Department', slug: 'shd', role: 'ORG_ADMIN' as const },
+        },
+      },
+    });
+
+    render(
+      <Provider store={store}>
+        <I18nProvider>
+          <AnalyticsDashboard />
+        </I18nProvider>
+      </Provider>
+    );
+
+    await waitFor(() => {
+      expect(analyticsApi.getAnalytics).toHaveBeenCalledTimes(1);
+    });
+
+    store.dispatch({
+      type: 'auth/selectActiveOrg/fulfilled',
+      payload: {
+        active_organization: {
+          organization_id: 'org-2',
+          organization_name: 'State Education Council',
+          organization_slug: 'sec',
+          role: 'ORG_ADMIN',
+        },
+      },
+    });
+
+    await waitFor(() => {
+      expect(analyticsApi.getAnalytics).toHaveBeenCalledTimes(2);
+    });
+  });
 });

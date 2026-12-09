@@ -182,3 +182,56 @@ INTERNAL_SERVICE_KEY = os.getenv(
     'INTERNAL_SERVICE_KEY',
     'lingocast-internal-service-secret-key-change-in-production'
 )
+
+# Multi-Channel Delivery Safety & Provider Configuration (Stage 3.5 Phase 1)
+# Global kill switch: must be explicitly True to allow any non-simulated channel delivery.
+REAL_DELIVERY_ENABLED = os.getenv('REAL_DELIVERY_ENABLED', 'False').strip().lower() == 'true'
+
+DELIVERY_CHANNEL_MODES = {
+    'EMAIL': os.getenv('EMAIL_DELIVERY_MODE', 'SIMULATED').strip().upper(),
+    'SMS': os.getenv('SMS_DELIVERY_MODE', 'SIMULATED').strip().upper(),
+    'WHATSAPP': os.getenv('WHATSAPP_DELIVERY_MODE', 'SIMULATED').strip().upper(),
+    'PUSH': os.getenv('PUSH_DELIVERY_MODE', 'SIMULATED').strip().upper(),
+    'WEB_BROADCAST': os.getenv('WEB_BROADCAST_DELIVERY_MODE', 'SIMULATED').strip().upper(),
+}
+
+REAL_DELIVERY_ALLOWLIST_EMAILS = [
+    item.strip().lower()
+    for item in os.getenv('REAL_DELIVERY_ALLOWLIST_EMAILS', '').split(',')
+    if item.strip()
+]
+REAL_DELIVERY_ALLOWLIST_PHONES = [
+    item.strip()
+    for item in os.getenv('REAL_DELIVERY_ALLOWLIST_PHONES', '').split(',')
+    if item.strip()
+]
+REAL_DELIVERY_ALLOWLIST_RECIPIENT_IDS = [
+    item.strip().lower()
+    for item in os.getenv('REAL_DELIVERY_ALLOWLIST_RECIPIENT_IDS', '').split(',')
+    if item.strip()
+]
+REAL_DELIVERY_MAX_PER_JOB = os.getenv('REAL_DELIVERY_MAX_PER_JOB', '5')
+
+# Native Web Push (VAPID) Configuration (Server keeps VAPID_PRIVATE_KEY strictly private)
+VAPID_PUBLIC_KEY = os.getenv('VAPID_PUBLIC_KEY', '').strip()
+VAPID_PRIVATE_KEY = os.getenv('VAPID_PRIVATE_KEY', '').strip()
+VAPID_CLAIM_EMAIL = os.getenv('VAPID_CLAIM_EMAIL', '').strip()
+
+# Gmail SMTP Configuration (Stage 3.5 Phase 1B — keep credentials strictly server-side)
+SMTP_HOST = os.getenv('SMTP_HOST', 'smtp.gmail.com').strip()
+SMTP_PORT = os.getenv('SMTP_PORT', '587').strip()
+SMTP_USER = os.getenv('SMTP_USER', '').strip()
+SMTP_PASSWORD = os.getenv('SMTP_PASSWORD', '').strip()
+EMAIL_FROM_ADDRESS = os.getenv('EMAIL_FROM_ADDRESS', '').strip()
+EMAIL_FROM_NAME = os.getenv('EMAIL_FROM_NAME', 'LingoCast').strip()
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').strip().lower() == 'true'
+SMTP_TIMEOUT_SECONDS = os.getenv('SMTP_TIMEOUT_SECONDS', '15').strip()
+
+# Meta WhatsApp Business Cloud API Configuration (Stage 3.5 Phase 2)
+WHATSAPP_ACCESS_TOKEN = os.getenv('WHATSAPP_ACCESS_TOKEN', '').strip()
+WHATSAPP_PHONE_NUMBER_ID = os.getenv('WHATSAPP_PHONE_NUMBER_ID', '').strip()
+WHATSAPP_BUSINESS_ACCOUNT_ID = os.getenv('WHATSAPP_BUSINESS_ACCOUNT_ID', '').strip()
+WHATSAPP_API_VERSION = os.getenv('WHATSAPP_API_VERSION', 'v25.0').strip()
+WHATSAPP_APP_SECRET = os.getenv('WHATSAPP_APP_SECRET', '').strip()
+WHATSAPP_WEBHOOK_VERIFY_TOKEN = os.getenv('WHATSAPP_WEBHOOK_VERIFY_TOKEN', '').strip()
+WHATSAPP_TIMEOUT_SECONDS = os.getenv('WHATSAPP_TIMEOUT_SECONDS', '15').strip()

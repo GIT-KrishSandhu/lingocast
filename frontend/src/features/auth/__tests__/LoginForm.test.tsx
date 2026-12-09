@@ -94,7 +94,7 @@ describe('LoginForm Component', () => {
     fireEvent.click(orgAdminChip);
 
     const emailInput = screen.getByLabelText(/Email Address/i) as HTMLInputElement;
-    expect(emailInput.value).toBe('admin@example.org');
+    expect(emailInput.value).toBe('admin.health@synthetic.lingocast.local');
   });
 });
 

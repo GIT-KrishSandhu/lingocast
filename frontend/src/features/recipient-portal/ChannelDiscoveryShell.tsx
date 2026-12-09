@@ -24,6 +24,14 @@ import {
   RecipientChannelItem,
 } from '@/api/channels';
 
+const MEDIUM_LABELS: Record<string, string> = {
+  EMAIL: 'Email',
+  SMS: 'SMS',
+  WHATSAPP: 'WhatsApp',
+  PUSH: 'Push',
+  WEB_BROADCAST: 'Web Broadcast',
+};
+
 export const ChannelDiscoveryShell: React.FC = () => {
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState(0);
@@ -173,16 +181,16 @@ export const ChannelDiscoveryShell: React.FC = () => {
               <Grid item xs={12} md={6} key={ch.id}>
                 <Card variant="outlined" sx={{ height: '100%' }}>
                   <CardContent>
-                    <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1} mb={1}>
+                    <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems="flex-start" gap={1} mb={1}>
                       <Box>
-                        <Typography variant="subtitle1" fontWeight={700}>
+                        <Typography variant="subtitle1" fontWeight={700} sx={{ unicodeBidi: 'plaintext' }}>
                           {ch.name}
                         </Typography>
                         <Typography variant="caption" color="text.secondary">
                           {ch.organization_name}
                         </Typography>
                       </Box>
-                      <Stack direction="row" spacing={0.75}>
+                      <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
                         <Chip
                           icon={ch.visibility === 'PRIVATE' ? <Lock size={12} /> : <Globe size={12} />}
                           label={ch.visibility === 'PRIVATE' ? t('chan.privateChannel') : t('chan.publicChannel')}
@@ -190,12 +198,12 @@ export const ChannelDiscoveryShell: React.FC = () => {
                           variant="outlined"
                         />
                         {ch.medium_code && (
-                          <Chip label={ch.medium_code} size="small" variant="outlined" />
+                          <Chip label={MEDIUM_LABELS[ch.medium_code] || ch.medium_code} size="small" variant="outlined" />
                         )}
                       </Stack>
                     </Stack>
 
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2, unicodeBidi: 'plaintext' }}>
                       {ch.description || t('portal.channelsSubtitle')}
                     </Typography>
 

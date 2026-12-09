@@ -218,7 +218,7 @@ class DeliveryRecord(TimeStampedUUIDModel):
     )
     attempt_count = models.PositiveIntegerField(default=0)
     max_attempts = models.PositiveIntegerField(default=3)
-    provider_reference = models.CharField(max_length=255, blank=True, default='')
+    provider_reference = models.CharField(max_length=255, blank=True, default='', db_index=True)
     error_code = models.CharField(max_length=100, blank=True, default='')
     error_message = models.TextField(blank=True, default='')
 
@@ -275,7 +275,7 @@ class DeliveryAttempt(TimeStampedUUIDModel):
         choices=AttemptStatus.choices,
         default=AttemptStatus.PROCESSING,
     )
-    provider_reference = models.CharField(max_length=255, blank=True, default='')
+    provider_reference = models.CharField(max_length=255, blank=True, default='', db_index=True)
     error_classification = models.CharField(
         max_length=20,
         choices=ErrorClassification.choices,
@@ -298,3 +298,38 @@ class DeliveryAttempt(TimeStampedUUIDModel):
 
     def __str__(self):
         return f"Attempt #{self.attempt_number} for {self.delivery_record_id} [{self.status}]"
+
+
+class PushSubscription(TimeStampedUUIDModel):
+    """
+    Browser Web Push (VAPID) subscription bound strictly to an authenticated Recipient.
+    """
+    recipient = models.ForeignKey(
+        Recipient,
+        on_delete=models.CASCADE,
+        related_name='push_subscriptions',
+        db_index=True,
+    )
+    endpoint = models.URLField(max_length=1000)
+    p256dh = models.CharField(max_length=255)
+    auth = models.CharField(max_length=255)
+    user_agent = models.CharField(max_length=255, blank=True, default='')
+    is_active = models.BooleanField(default=True, db_index=True)
+    last_used_at = models.DateTimeField(null=True, blank=True)
+    deactivated_at = models.DateTimeField(null=True, blank=True)
+    deactivation_reason = models.CharField(max_length=100, blank=True, default='')
+
+    class Meta:
+        db_table = 'push_subscriptions'
+        ordering = ['-created_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['endpoint'],
+                condition=models.Q(is_active=True),
+                name='unique_active_push_subscription_endpoint',
+            ),
+        ]
+
+    def __str__(self):
+        state = 'active' if self.is_active else 'inactive'
+        return f"PushSubscription({self.recipient_id}, {state})"

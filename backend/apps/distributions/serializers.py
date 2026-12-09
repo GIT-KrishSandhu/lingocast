@@ -2,6 +2,7 @@ from django.utils import timezone
 from rest_framework import serializers
 from apps.channels.models import Channel, ChannelStatus
 from apps.distributions.models import DistributionJob, DeliveryRecord, DeliveryAttempt
+from apps.distributions.whatsapp import validate_whatsapp_template_config
 
 
 class CreateDistributionJobSerializer(serializers.Serializer):
@@ -17,6 +18,15 @@ class CreateDistributionJobSerializer(serializers.Serializer):
         required=False,
         default='NORMAL',
     )
+    whatsapp_template = serializers.JSONField(required=False, allow_null=True)
+
+    def validate_whatsapp_template(self, value):
+        if value in (None, {}):
+            return None
+        cleaned, err = validate_whatsapp_template_config(value)
+        if err:
+            raise serializers.ValidationError(err)
+        return cleaned
 
     def validate_scheduled_at(self, value):
         if value and value < timezone.now() - timezone.timedelta(minutes=1):

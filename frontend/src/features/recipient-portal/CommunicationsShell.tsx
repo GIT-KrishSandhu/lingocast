@@ -33,6 +33,14 @@ import { useAppSelector } from '@/app/hooks';
 import { RecipientUser } from '@/types/auth';
 import { useI18n } from '@/i18n';
 import { getLanguageMeta } from '@/i18n/languages';
+import { tokens } from '@/theme/tokens';
+
+const CAMPAIGN_TYPE_LABELS: Record<string, string> = {
+  AWARENESS: 'Awareness',
+  EMERGENCY: 'Emergency',
+  EDUCATIONAL: 'Educational',
+  ORGANIZATIONAL: 'Organizational',
+};
 
 const MAX_COMMENT_LENGTH = 2000;
 
@@ -272,14 +280,14 @@ export const CommunicationsShell: React.FC = () => {
                   <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                     <Chip label={item.organization_name} size="small" color="primary" variant="outlined" />
                     <Chip label={`${langMeta.native} (${langMeta.name})`} size="small" color="primary" />
-                    <Chip label={item.campaign_type} size="small" variant="outlined" />
+                    <Chip label={CAMPAIGN_TYPE_LABELS[item.campaign_type] || item.campaign_type} size="small" variant="outlined" />
                     <Chip
                       label={item.read_at ? t('portal.readStatus') : t('portal.unreadStatus')}
                       size="small"
                       color={item.read_at ? 'default' : 'secondary'}
                     />
                   </Stack>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" color="text.secondary" dir="ltr" sx={{ unicodeBidi: 'isolate' }}>
                     {new Date(item.sent_at).toLocaleString()}
                   </Typography>
                 </Box>
@@ -378,12 +386,12 @@ export const CommunicationsShell: React.FC = () => {
                           <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: fb.comment ? 0.5 : 0 }}>
                             <Chip label={getCategoryLabel(fb.category)} size="small" variant="outlined" />
                             {getSentimentChip(fb)}
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" color="text.secondary" dir="ltr" sx={{ unicodeBidi: 'isolate' }}>
                               {new Date(fb.created_at).toLocaleString()}
                             </Typography>
                           </Stack>
                           {fb.comment && (
-                            <Typography variant="body2" color="text.primary">
+                            <Typography variant="body2" color="text.primary" sx={{ unicodeBidi: 'plaintext' }}>
                               {fb.comment}
                             </Typography>
                           )}
@@ -398,7 +406,7 @@ export const CommunicationsShell: React.FC = () => {
         </Stack>
       )}
 
-      <Box sx={{ mt: 3, p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px solid #e2e8f0' }}>
+      <Box sx={{ mt: 3, p: 2, bgcolor: tokens.palette.background.subtle, borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
         <Typography variant="caption" color="text.secondary">
           {t('portal.messageFeedbackNote')}
         </Typography>

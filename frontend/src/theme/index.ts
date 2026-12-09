@@ -52,6 +52,21 @@ export const createAppTheme = (direction: 'ltr' | 'rtl' = 'ltr') =>
         root: {
           borderRadius: 8,
           fontWeight: 600,
+          '& .MuiButton-startIcon': {
+            marginRight: 0,
+            marginLeft: 0,
+            marginInlineEnd: '8px',
+            marginInlineStart: '-4px',
+          },
+          '& .MuiButton-endIcon': {
+            marginLeft: 0,
+            marginRight: 0,
+            marginInlineStart: '8px',
+            marginInlineEnd: '-4px',
+          },
+          '@media (prefers-reduced-motion: reduce)': {
+            transition: 'none',
+          },
         },
         containedPrimary: {
           backgroundColor: tokens.palette.primary.main,
@@ -96,8 +111,21 @@ export const createAppTheme = (direction: 'ltr' | 'rtl' = 'ltr') =>
     MuiDrawer: {
       styleOverrides: {
         paper: {
-          borderRight: `1px solid ${tokens.palette.divider}`,
+          borderInlineEnd: `1px solid ${tokens.palette.divider}`,
+          borderRight: 'none',
           backgroundColor: '#FFFFFF',
+        },
+      },
+    },
+    MuiTab: {
+      styleOverrides: {
+        root: {
+          textTransform: 'none',
+          fontWeight: 600,
+          '& .MuiTab-iconWrapper': {
+            marginRight: 0,
+            marginInlineEnd: '8px',
+          },
         },
       },
     },

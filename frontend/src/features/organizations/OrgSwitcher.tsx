@@ -9,6 +9,7 @@ import {
   Chip,
 } from '@mui/material';
 import { Building2 } from 'lucide-react';
+import { tokens } from '@/theme/tokens';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { selectActiveOrgThunk } from '@/features/auth/authSlice';
 
@@ -29,7 +30,7 @@ export const OrgSwitcher: React.FC = () => {
   if (memberships.length <= 1) {
     return (
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Building2 size={18} color="#64748b" />
+        <Building2 size={18} color={tokens.palette.text.secondary} />
         <Typography variant="body2" fontWeight={600} color="text.primary">
           {activeOrganization.name}
         </Typography>
@@ -45,9 +46,9 @@ export const OrgSwitcher: React.FC = () => {
 
   // Multiple organizations: allow switching strictly among verified memberships
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-      <Building2 size={18} color="#64748b" />
-      <FormControl size="small" sx={{ minWidth: 200 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+      <Building2 size={18} color={tokens.palette.text.secondary} style={{ flexShrink: 0 }} />
+      <FormControl size="small" sx={{ minWidth: { xs: 140, sm: 200 }, maxWidth: { xs: 185, sm: 280 } }}>
         <Select
           value={activeOrganization.id}
           onChange={handleOrgChange}
@@ -57,6 +58,12 @@ export const OrgSwitcher: React.FC = () => {
             fontSize: '0.875rem',
             backgroundColor: '#ffffff',
             fontWeight: 500,
+            '& .MuiSelect-select': {
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+              paddingInlineEnd: '28px !important',
+            },
           }}
           aria-label="Active Organization Selector"
         >

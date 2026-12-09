@@ -443,7 +443,7 @@ export const AudienceManagement: React.FC = () => {
                         variant={rec.is_active ? 'filled' : 'outlined'}
                       />
                     </TableCell>
-                    <TableCell align="right">
+                    <TableCell align="right" sx={{ whiteSpace: 'nowrap', minWidth: 124 }}>
                       <Tooltip title={rec.is_active ? 'Deactivate' : 'Activate'}>
                         <IconButton
                           size="small"

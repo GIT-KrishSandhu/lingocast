@@ -11,6 +11,7 @@ import { CampaignManagement } from '@/features/campaigns/CampaignManagement';
 import { TemplateManagement } from '@/features/templates/TemplateManagement';
 import { TeamManagement } from '@/features/team/TeamManagement';
 import { AnalyticsDashboard } from '@/features/analytics/AnalyticsDashboard';
+import { LandingPage } from '@/features/landing/LandingPage';
 import { RecipientDashboard } from '@/features/recipient-portal/RecipientDashboard';
 import { ChannelDiscoveryShell } from '@/features/recipient-portal/ChannelDiscoveryShell';
 import { CommunicationsShell } from '@/features/recipient-portal/CommunicationsShell';
@@ -18,10 +19,10 @@ import { ProfileShell } from '@/features/recipient-portal/ProfileShell';
 import { StaffGuard, RecipientGuard, RoleGuard, PublicOnlyGuard } from '@/permissions/guards';
 
 export const router = createBrowserRouter([
-  // Root Redirect
+  // Public Landing Page
   {
     path: '/',
-    element: <Navigate to="/login" replace />,
+    element: <LandingPage />,
   },
 
   // Public Auth Routes

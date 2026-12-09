@@ -399,7 +399,7 @@ export const CampaignDistributionDialog: React.FC<Props> = ({
                       </TableRow>
                       {attemptsByDelivery[del.id] && (
                         <TableRow>
-                          <TableCell colSpan={6} sx={{ bgcolor: '#f8fafc' }}>
+                          <TableCell colSpan={6} sx={{ bgcolor: '#FAF0DF' }}>
                             {attemptsByDelivery[del.id].map((att) => (
                               <Typography key={att.id} variant="caption" display="block">
                                 #{att.attempt_number}: {att.status} ({att.error_classification})

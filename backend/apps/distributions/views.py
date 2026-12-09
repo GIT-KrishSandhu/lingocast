@@ -101,6 +101,9 @@ class CampaignDistributionListCreateView(APIView):
         scheduled_at = serializer.validated_data.get('scheduled_at')
         is_future = bool(scheduled_at and scheduled_at > timezone.now())
 
+        whatsapp_template = serializer.validated_data.get('whatsapp_template')
+        execution_context = {'whatsapp_template': whatsapp_template} if whatsapp_template else {}
+
         job = DistributionJob.objects.create(
             organization=active_org,
             campaign=campaign,
@@ -109,6 +112,7 @@ class CampaignDistributionListCreateView(APIView):
             scheduled_at=scheduled_at,
             idempotency_key=idempotency_key,
             simulation_mode=serializer.validated_data.get('simulation_mode', 'NORMAL'),
+            execution_context=execution_context,
         )
         job.channels.set(channels)
 

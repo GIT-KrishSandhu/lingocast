@@ -83,6 +83,35 @@ export interface RecordEngagementPayload {
   metadata?: Record<string, string>;
 }
 
+export interface PushSubscriptionItem {
+  id: string;
+  endpoint: string;
+  user_agent: string;
+  is_active: boolean;
+  last_used_at: string | null;
+  deactivated_at: string | null;
+  deactivation_reason: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PushSubscriptionListResponse {
+  vapid_public_key: string;
+  push_configured: boolean;
+  push_mode: string;
+  active_count: number;
+  results: PushSubscriptionItem[];
+}
+
+export interface RegisterPushSubscriptionPayload {
+  endpoint: string;
+  keys: {
+    p256dh: string;
+    auth: string;
+  };
+  user_agent?: string;
+}
+
 export const portalApi = {
   getCommunications: async (): Promise<RecipientCommunicationsResponse> => {
     const response = await apiClient.get<RecipientCommunicationsResponse>('/portal/communications/');
@@ -112,6 +141,28 @@ export const portalApi = {
 
   submitFeedback: async (payload: SubmitFeedbackPayload): Promise<RecipientFeedbackItem> => {
     const response = await apiClient.post<RecipientFeedbackItem>('/portal/feedback/', payload);
+    return response.data;
+  },
+
+  getPushSubscriptions: async (): Promise<PushSubscriptionListResponse> => {
+    const response = await apiClient.get<PushSubscriptionListResponse>('/portal/push-subscriptions/');
+    return response.data;
+  },
+
+  registerPushSubscription: async (payload: RegisterPushSubscriptionPayload): Promise<PushSubscriptionItem> => {
+    const response = await apiClient.post<PushSubscriptionItem>('/portal/push-subscriptions/', payload);
+    return response.data;
+  },
+
+  deactivatePushSubscription: async (subscriptionId: string): Promise<PushSubscriptionItem> => {
+    const response = await apiClient.delete<PushSubscriptionItem>(`/portal/push-subscriptions/${subscriptionId}/`);
+    return response.data;
+  },
+
+  deactivatePushSubscriptionByEndpoint: async (endpoint: string): Promise<{ deactivated_count: number }> => {
+    const response = await apiClient.post<{ deactivated_count: number }>('/portal/push-subscriptions/deactivate/', {
+      endpoint,
+    });
     return response.data;
   },
 };

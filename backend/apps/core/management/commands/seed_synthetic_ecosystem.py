@@ -103,8 +103,117 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument('--reset', action='store_true', help='Clear operational demo records before seeding.')
         parser.add_argument('--confirm-reset', action='store_true', help='Explicit safety confirmation required with --reset.')
+        parser.add_argument('--apply-additions', action='store_true', help='Non-destructively and idempotently add Stage 1 templates and APPROVED campaign.')
         parser.add_argument('--seed', type=int, default=42, help='Deterministic RNG seed (default: 42).')
         parser.add_argument('--password', type=str, default='', help='Synthetic account password (or set LINGOCAST_SYNTHETIC_PASSWORD).')
+
+    def _apply_stage1_additions(self):
+        org_health = Organization.objects.get(slug='state-health-dept')
+        org_edu = Organization.objects.get(slug='state-edu-council')
+        org_civic = Organization.objects.get(slug='municipal-civic-board')
+
+        m_admin_h = OrganizationMembership.objects.get(organization=org_health, role=StaffRole.ORG_ADMIN)
+        m_mgr_h = OrganizationMembership.objects.get(organization=org_health, role=StaffRole.CAMPAIGN_MANAGER)
+        m_sp1_h = OrganizationMembership.objects.filter(organization=org_health, role=StaffRole.COMMUNICATION_SPECIALIST).first()
+        m_mgr_e = OrganizationMembership.objects.get(organization=org_edu, role=StaffRole.CAMPAIGN_MANAGER)
+        m_mgr_c = OrganizationMembership.objects.get(organization=org_civic, role=StaffRole.CAMPAIGN_MANAGER)
+
+        CommunicationTemplate.objects.get_or_create(
+            organization=org_health,
+            name='Senior Citizen Preventive Care Template',
+            defaults={
+                'description': 'Hindi preventive wellness & geriatric outreach template.',
+                'category': CampaignType.AWARENESS,
+                'channel_types': ['EMAIL', 'WHATSAPP', 'WEB_BROADCAST'],
+                'language': 'hi',
+                'subject': '{{campaign_title}} — वरिष्ठ नागरिक स्वास्थ्य',
+                'body_template': 'आदरणीय {{recipient_name}}, {{organization_name}} की ओर से {{city}}, {{state}} में {{campaign_title}} हेतु स्वास्थ्य सूचना। हेल्पलाइन: {{contact_info}}।',
+                'created_by': m_mgr_h.staff_user,
+            },
+        )
+        CommunicationTemplate.objects.get_or_create(
+            organization=org_edu,
+            name='Academic Calendar & Policy Circular',
+            defaults={
+                'description': 'Institutional announcement template for academic schedules and policy notices.',
+                'category': CampaignType.ORGANIZATIONAL,
+                'channel_types': ['EMAIL', 'WEB_BROADCAST'],
+                'language': 'en',
+                'subject': 'Official Circular: {{campaign_title}}',
+                'body_template': 'Dear {{recipient_name}}, {{organization_name}} announces {{campaign_title}} for {{city}}, {{state}}. Enquiries: {{contact_info}}.',
+                'created_by': m_mgr_e.staff_user,
+            },
+        )
+        CommunicationTemplate.objects.get_or_create(
+            organization=org_civic,
+            name='Community Waste & Clean Air Notice',
+            defaults={
+                'description': 'Urdu civic sanitation & clean air awareness template.',
+                'category': CampaignType.AWARENESS,
+                'channel_types': ['WHATSAPP', 'SMS', 'WEB_BROADCAST'],
+                'language': 'ur',
+                'subject': '{{campaign_title}} — شہری صفائی مہم',
+                'body_template': 'محترم {{recipient_name}}، {{city}} میں {{organization_name}} کی جانب سے {{campaign_title}} کی اطلاع۔ ہیلپ لائن: {{contact_info}}۔',
+                'created_by': m_mgr_c.staff_user,
+            },
+        )
+
+        now = timezone.now()
+        approved_camp, created = Campaign.objects.get_or_create(
+            organization=org_health,
+            title='Statewide Rural Sanitation & Hygiene Drive 2026',
+            defaults={
+                'description': 'Approved statewide rural sanitation, clean drinking water, and community hygiene outreach ready for distribution.',
+                'campaign_type': CampaignType.AWARENESS,
+                'objectives': 'Demonstrate APPROVED campaign lifecycle state eligible for immediate multi-channel distribution.',
+                'starts_at': now,
+                'ends_at': now + timedelta(days=21),
+                'status': CampaignStatus.APPROVED,
+                'created_by_membership': m_mgr_h,
+                'approved_by_membership': m_admin_h,
+                'reviewed_at': now - timedelta(hours=2),
+            },
+        )
+        if created:
+            seg = AudienceSegment.objects.filter(organization=org_health, name='Rural Adults & Families').first()
+            if seg:
+                CampaignSegment.objects.get_or_create(campaign=approved_camp, segment=seg)
+            tpl = CommunicationTemplate.objects.filter(organization=org_health, name='Public Health Advisory Template').first()
+            if tpl:
+                CampaignTemplate.objects.get_or_create(campaign=approved_camp, template=tpl)
+            if m_sp1_h:
+                CampaignAssignment.objects.get_or_create(campaign=approved_camp, membership=m_sp1_h)
+
+            en_subj, en_body = LOCALIZED_SNIPPETS['en']
+            parent = CampaignContent.objects.create(
+                campaign=approved_camp,
+                language='en',
+                subject=f"{en_subj}: {approved_camp.title}",
+                content=en_body,
+                content_status='APPROVED',
+                approval_status=ContentApprovalStatus.APPROVED,
+                compliance_status=ContentComplianceStatus.PASSED,
+                quality_score=93.0,
+                demographic_target='rural',
+                approved_by_membership=m_admin_h,
+                reviewed_at=approved_camp.reviewed_at,
+            )
+            for lc in ['hi', 'ur', 'bn', 'mr', 'ta']:
+                subj, body = LOCALIZED_SNIPPETS[lc]
+                CampaignContent.objects.create(
+                    campaign=approved_camp,
+                    parent_content=parent,
+                    language=lc,
+                    subject=f"{subj}: {approved_camp.title}",
+                    content=body,
+                    content_status='APPROVED',
+                    approval_status=ContentApprovalStatus.APPROVED,
+                    compliance_status=ContentComplianceStatus.PASSED,
+                    quality_score=90.5,
+                    demographic_target='rural',
+                    approved_by_membership=m_admin_h,
+                    reviewed_at=approved_camp.reviewed_at,
+                )
 
     def _assert_safe_local_environment(self):
         db = settings.DATABASES['default']
@@ -162,11 +271,26 @@ class Command(BaseCommand):
         rng = random.Random(options['seed'])
         do_reset = options['reset']
         confirm_reset = options['confirm_reset']
+        apply_additions = options['apply_additions']
+
+        if apply_additions and not do_reset:
+            with transaction.atomic():
+                self._apply_stage1_additions()
+            self.stdout.write(self.style.SUCCESS(
+                f"Stage 1 additions applied idempotently. Templates={CommunicationTemplate.objects.count()}, "
+                f"Campaigns={Campaign.objects.count()}, APPROVED={Campaign.objects.filter(status=CampaignStatus.APPROVED).count()}"
+            ))
+            return
 
         if do_reset:
             if not confirm_reset:
                 raise CommandError('Passing --reset requires --confirm-reset after verifying local backup.')
             self._assert_safe_local_environment()
+        elif Organization.objects.exists() or Recipient.objects.exists():
+            raise CommandError(
+                'Database already contains operational data. Pass --reset --confirm-reset for a controlled local reset, '
+                'or --apply-additions for non-destructive Stage 1 additions.'
+            )
 
         password = options['password'] or os.getenv('LINGOCAST_SYNTHETIC_PASSWORD')
         generated_ephemeral = False
@@ -812,6 +936,8 @@ class Command(BaseCommand):
                 simulation_mode='SYNTHETIC_SIMULATED',
             )
             sched_job.channels.set([ch_edu_youth, mediums[DeliveryMediumCode.EMAIL]])
+
+            self._apply_stage1_additions()
 
         self.stdout.write(self.style.SUCCESS('Synthetic LingoCast ecosystem generated successfully!'))
         self.stdout.write(

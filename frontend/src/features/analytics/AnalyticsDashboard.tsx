@@ -53,6 +53,15 @@ const SENTIMENT_COLORS = {
   negative: '#dc2626',
 };
 
+const MEDIUM_DISPLAY_LABELS: Record<string, string> = {
+  EMAIL: 'Email',
+  SMS: 'SMS',
+  WHATSAPP: 'WhatsApp',
+  PUSH: 'Push',
+  WEB_BROADCAST: 'Web Broadcast',
+  PUBLISHING: 'Publishing',
+};
+
 export const AnalyticsDashboard: React.FC = () => {
   const { t, languageMeta } = useI18n();
   const { activeOrganization } = useAppSelector((state) => state.auth);
@@ -67,6 +76,7 @@ export const AnalyticsDashboard: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    setSelectedCampaignId('');
     let active = true;
     campaignsApi
       .list()
@@ -102,7 +112,7 @@ export const AnalyticsDashboard: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [selectedCampaignId, startDate, endDate, t]);
+  }, [activeOrganization?.id, selectedCampaignId, startDate, endDate, t]);
 
   useEffect(() => {
     loadAnalytics();
@@ -128,6 +138,13 @@ export const AnalyticsDashboard: React.FC = () => {
         { name: t('analytics.neutral'), value: data.feedback_sentiment.sentiment.neutral, color: SENTIMENT_COLORS.neutral },
         { name: t('analytics.negative'), value: data.feedback_sentiment.sentiment.negative, color: SENTIMENT_COLORS.negative },
       ].filter((item) => item.value > 0)
+    : [];
+
+  const channelChartData = data
+    ? data.channel_reach.map((ch) => ({
+        ...ch,
+        medium_label: MEDIUM_DISPLAY_LABELS[ch.medium_code] || ch.channel_name || ch.medium_code,
+      }))
     : [];
 
   return (
@@ -230,7 +247,7 @@ export const AnalyticsDashboard: React.FC = () => {
           {/* KPI Summary Cards */}
           <Grid container spacing={2.5}>
             <Grid item xs={12} sm={6} md={3}>
-              <Card>
+              <Card sx={{ height: '100%' }}>
                 <CardContent>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                     <Typography variant="body2" color="text.secondary">
@@ -252,7 +269,7 @@ export const AnalyticsDashboard: React.FC = () => {
             </Grid>
 
             <Grid item xs={12} sm={6} md={3}>
-              <Card>
+              <Card sx={{ height: '100%' }}>
                 <CardContent>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                     <Typography variant="body2" color="text.secondary">
@@ -271,7 +288,7 @@ export const AnalyticsDashboard: React.FC = () => {
             </Grid>
 
             <Grid item xs={12} sm={6} md={3}>
-              <Card>
+              <Card sx={{ height: '100%' }}>
                 <CardContent>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                     <Typography variant="body2" color="text.secondary">
@@ -290,7 +307,7 @@ export const AnalyticsDashboard: React.FC = () => {
             </Grid>
 
             <Grid item xs={12} sm={6} md={3}>
-              <Card>
+              <Card sx={{ height: '100%' }}>
                 <CardContent>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                     <Typography variant="body2" color="text.secondary">
@@ -327,9 +344,9 @@ export const AnalyticsDashboard: React.FC = () => {
                   ) : (
                     <Box sx={{ width: '100%', height: 280 }}>
                       <ResponsiveContainer width="100%" height="100%">
-                        <LineChart data={data.engagement_trends}>
+                        <LineChart data={data.engagement_trends} margin={{ top: 16, right: 20, left: 4, bottom: 8 }}>
                           <CartesianGrid strokeDasharray="3 3" />
-                          <XAxis dataKey="date" />
+                          <XAxis dataKey="date" padding={{ left: 12, right: 12 }} />
                           <YAxis allowDecimals={false} />
                           <Tooltip />
                           <Legend />
@@ -362,7 +379,7 @@ export const AnalyticsDashboard: React.FC = () => {
                     <Box sx={{ width: '100%', height: 220 }}>
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
-                          <Pie data={sentimentPieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={75} label>
+                          <Pie data={sentimentPieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={68} paddingAngle={2} label>
                             {sentimentPieData.map((entry) => (
                               <Cell key={entry.name} fill={entry.color} />
                             ))}
@@ -398,9 +415,9 @@ export const AnalyticsDashboard: React.FC = () => {
                   <Grid item xs={12} lg={6}>
                     <Box sx={{ width: '100%', height: 260 }}>
                       <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={data.channel_reach}>
+                        <BarChart data={channelChartData} margin={{ top: 12, right: 16, left: 4, bottom: 8 }}>
                           <CartesianGrid strokeDasharray="3 3" />
-                          <XAxis dataKey="medium_code" />
+                          <XAxis dataKey="medium_label" />
                           <YAxis allowDecimals={false} />
                           <Tooltip />
                           <Legend />

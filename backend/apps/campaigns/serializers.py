@@ -65,6 +65,7 @@ class CampaignContentSerializer(serializers.ModelSerializer):
             'reviewed_at',
             'review_feedback',
             'demographic_target',
+            'whatsapp_template_config',
             'created_at',
             'updated_at',
         ]

@@ -57,6 +57,8 @@ export const tokens = {
       'BlinkMacSystemFont',
       '"Segoe UI"',
       'Roboto',
+      '"Noto Sans Arabic"',
+      '"Noto Nastaliq Urdu"',
       '"Helvetica Neue"',
       'Arial',
       'sans-serif',

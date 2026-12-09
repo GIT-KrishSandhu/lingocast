@@ -29,7 +29,7 @@ export const AuthLayout: React.FC = () => {
         <Box sx={{ textAlign: 'center', mb: 3 }}>
           <Box
             component="img"
-            src="/lingocast-logo.svg"
+            src="/lingocast-logo.png"
             alt="LingoCast"
             sx={{
               height: 48,
@@ -38,7 +38,7 @@ export const AuthLayout: React.FC = () => {
               mb: 1.5,
             }}
           />
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="text.secondary" sx={{ px: 2 }}>
             {t('app.platformSubtitle')}
           </Typography>
         </Box>

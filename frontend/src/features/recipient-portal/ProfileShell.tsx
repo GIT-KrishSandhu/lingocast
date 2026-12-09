@@ -19,6 +19,7 @@ import { updateUser } from '@/features/auth/authSlice';
 import { Check, Save, User } from 'lucide-react';
 import { SUPPORTED_LANGUAGES, normalizeLanguageCode } from '@/i18n/languages';
 import { useI18n } from '@/i18n';
+import { BrowserNotificationsCard } from './BrowserNotificationsCard';
 
 export const ProfileShell: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -175,6 +176,8 @@ export const ProfileShell: React.FC = () => {
           </Box>
         </Box>
       </Paper>
+
+      <BrowserNotificationsCard />
     </Box>
   );
 };

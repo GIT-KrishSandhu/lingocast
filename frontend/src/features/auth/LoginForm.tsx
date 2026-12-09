@@ -63,10 +63,13 @@ export const LoginForm: React.FC = () => {
     }
   };
 
-  // Helper function to quickly populate demo credentials for testing
+  // Helper function to quickly populate demo credentials for local testing
   const setDemoCredentials = (email: string) => {
     setValue('email', email, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-    setValue('password', 'Password123!', { shouldValidate: true, shouldDirty: true, shouldTouch: true });
+    const demoPass = import.meta.env.VITE_DEMO_PASSWORD || '';
+    if (demoPass) {
+      setValue('password', demoPass, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
+    }
     dispatch(clearAuthErrors());
   };
 
@@ -158,34 +161,40 @@ export const LoginForm: React.FC = () => {
         Quick Demo Sign In:
       </Typography>
 
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center' }}>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+          gap: 1,
+        }}
+      >
         <Chip
           label="Org Admin"
           clickable
           variant="outlined"
           size="small"
-          onClick={() => setDemoCredentials('admin@example.org')}
+          onClick={() => setDemoCredentials('admin.health@synthetic.lingocast.local')}
         />
         <Chip
           label="Campaign Manager"
           clickable
           variant="outlined"
           size="small"
-          onClick={() => setDemoCredentials('manager@example.org')}
+          onClick={() => setDemoCredentials('manager.health@synthetic.lingocast.local')}
         />
         <Chip
           label="Comm Specialist"
           clickable
           variant="outlined"
           size="small"
-          onClick={() => setDemoCredentials('specialist@example.org')}
+          onClick={() => setDemoCredentials('specialist1.health@synthetic.lingocast.local')}
         />
         <Chip
           label="Registered Recipient"
           clickable
           variant="outlined"
           size="small"
-          onClick={() => setDemoCredentials('citizen@example.org')}
+          onClick={() => setDemoCredentials('citizen.003@synthetic.lingocast.local')}
         />
       </Box>
     </Box>

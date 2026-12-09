@@ -1,5 +1,6 @@
 from datetime import timedelta
 import logging
+from typing import Optional
 from celery import shared_task
 from django.db import IntegrityError, transaction
 from django.utils import timezone
@@ -8,7 +9,7 @@ from apps.campaigns.models import CampaignContent, CampaignStatus, ContentApprov
 from apps.campaigns.utils import build_campaign_delivery_context, render_campaign_message
 from apps.channels.models import ChannelSubscription, ChannelType, DeliveryMediumCode, SubscriptionStatus
 from apps.core.languages import normalize_language_code
-from apps.distributions.adapters import get_channel_adapter
+from apps.distributions.adapters import NativeWebPushAdapter, WhatsAppCloudAPIAdapter, get_channel_adapter
 from apps.distributions.models import (
     AttemptStatus,
     DeliveryAttempt,
@@ -17,20 +18,42 @@ from apps.distributions.models import (
     DistributionJob,
     DistributionJobStatus,
     ErrorClassification,
+    PushSubscription,
 )
+from apps.distributions.safety import (
+    DeliveryMode,
+    evaluate_real_delivery_safety,
+    get_channel_delivery_mode,
+)
+from apps.distributions.whatsapp import normalize_e164_phone, resolve_whatsapp_template_payload
 from apps.segments.evaluator import validate_and_build_q_object
 
 logger = logging.getLogger("lingocast.apps.distributions.tasks")
 
 
-def _resolve_target_address(channel, audience_record, recipient) -> str:
+def _resolve_target_address(channel, audience_record, recipient, mode: Optional[str] = None) -> str:
     medium = channel.medium_code or DeliveryMediumCode.WEB_BROADCAST
-    email = (recipient.email if recipient else None) or (audience_record.email if audience_record else '') or ''
-    phone = (recipient.phone if recipient else None) or (audience_record.phone if audience_record else '') or ''
+    resolved_mode = mode or get_channel_delivery_mode(medium)
+    email = ((recipient.email if recipient else None) or (audience_record.email if audience_record else '') or '').strip()
+    phone = ((recipient.phone if recipient else None) or (audience_record.phone if audience_record else '') or '').strip()
+
     if medium == DeliveryMediumCode.EMAIL:
         return email
-    if medium in (DeliveryMediumCode.SMS, DeliveryMediumCode.WHATSAPP):
-        return phone or email
+    if medium == DeliveryMediumCode.SMS:
+        # Never fall back to email when phone is missing.
+        return phone
+    if medium == DeliveryMediumCode.WHATSAPP:
+        # Never fall back to email; require E.164 phone in real modes.
+        if resolved_mode == DeliveryMode.SIMULATED:
+            return phone
+        return normalize_e164_phone(phone) or ''
+    if medium == DeliveryMediumCode.PUSH:
+        if resolved_mode == DeliveryMode.SIMULATED:
+            return str(recipient.id if recipient else audience_record.id)
+        if not recipient:
+            return ''
+        has_active_sub = PushSubscription.objects.filter(recipient=recipient, is_active=True).exists()
+        return f"push-recipient:{recipient.id}" if has_active_sub else ''
     return str(recipient.id if recipient else audience_record.id)
 
 
@@ -190,7 +213,7 @@ def deliver_single_record(self, delivery_record_id: str):
     if record.distribution_job.status == DistributionJobStatus.CANCELLED:
         return
 
-    if record.status in (DeliveryStatus.DELIVERED, DeliveryStatus.READ, DeliveryStatus.BOUNCED):
+    if record.status in (DeliveryStatus.SENT, DeliveryStatus.DELIVERED, DeliveryStatus.READ, DeliveryStatus.BOUNCED):
         return
 
     if record.attempt_count >= record.max_attempts:
@@ -202,10 +225,21 @@ def deliver_single_record(self, delivery_record_id: str):
         return
 
     attempt_num = record.attempt_count + 1
+    medium = record.channel.medium_code or DeliveryMediumCode.WEB_BROADCAST
+    channel_mode = get_channel_delivery_mode(medium)
+    target_address = _resolve_target_address(
+        record.channel,
+        record.audience_record,
+        record.recipient,
+        mode=channel_mode,
+    )
 
-    # Idempotency guard: prevent duplicate DeliveryAttempt on duplicate Celery task execution
+    # Atomic job-level lock + idempotency guard: serializes per-job send-cap checks
+    # across concurrent Celery workers before releasing the DB lock for network I/O.
     try:
         with transaction.atomic():
+            DistributionJob.objects.select_for_update().get(id=record.distribution_job_id)
+            safety = evaluate_real_delivery_safety(record, target_address)
             attempt, created = DeliveryAttempt.objects.get_or_create(
                 delivery_record=record,
                 attempt_number=attempt_num,
@@ -213,33 +247,103 @@ def deliver_single_record(self, delivery_record_id: str):
             )
             if not created and attempt.status != AttemptStatus.PROCESSING:
                 return
+
+            if not safety.allowed:
+                now = timezone.now()
+                attempt.status = AttemptStatus.FAILED
+                attempt.provider_reference = ''
+                attempt.error_classification = ErrorClassification.PERMANENT
+                attempt.error_message = safety.error_message
+                attempt.retry_eligible = False
+                attempt.save(
+                    update_fields=[
+                        'status',
+                        'provider_reference',
+                        'error_classification',
+                        'error_message',
+                        'retry_eligible',
+                        'updated_at',
+                    ]
+                )
+
+                record.status = DeliveryStatus.FAILED
+                record.attempt_count = attempt_num
+                record.provider_reference = ''
+                record.error_code = safety.error_code
+                record.error_message = safety.error_message
+                record.failed_at = now
+                record.save(
+                    update_fields=[
+                        'status',
+                        'attempt_count',
+                        'provider_reference',
+                        'error_code',
+                        'error_message',
+                        'failed_at',
+                        'updated_at',
+                    ]
+                )
+                record.distribution_job.refresh_counters()
+                return
     except IntegrityError:
         return
 
-    target_address = _resolve_target_address(record.channel, record.audience_record, record.recipient)
     sim_mode = record.distribution_job.simulation_mode or 'NORMAL'
-    adapter = get_channel_adapter(record.channel.medium_code)
-    result = adapter.deliver(
-        subject=record.rendered_subject,
-        body=record.rendered_body,
-        target_address=target_address,
-        simulation_mode=sim_mode,
-        attempt_number=attempt_num,
-    )
+    adapter = get_channel_adapter(medium, delivery_mode=safety.mode)
+    if isinstance(adapter, NativeWebPushAdapter):
+        active_subs = (
+            list(PushSubscription.objects.filter(recipient=record.recipient, is_active=True))
+            if record.recipient_id
+            else []
+        )
+        result = adapter.deliver_to_subscriptions(
+            subject=record.rendered_subject,
+            body=record.rendered_body,
+            subscriptions=active_subs,
+        )
+    elif isinstance(adapter, WhatsAppCloudAPIAdapter):
+        template_payload, template_err = resolve_whatsapp_template_payload(record)
+        if template_err or not template_payload:
+            from apps.distributions.adapters import AdapterDeliveryResult
+            result = AdapterDeliveryResult(
+                success=False,
+                terminal_status='FAILED',
+                provider_reference='',
+                error_classification='PERMANENT',
+                error_code='WHATSAPP_TEMPLATE_REQUIRED',
+                error_message=template_err or 'Approved WhatsApp template configuration is required.',
+                retry_eligible=False,
+            )
+        else:
+            result = adapter.deliver_template(
+                target_phone=target_address,
+                template_payload=template_payload,
+                attempt_number=attempt_num,
+            )
+    else:
+        result = adapter.deliver(
+            subject=record.rendered_subject,
+            body=record.rendered_body,
+            target_address=target_address,
+            simulation_mode=sim_mode,
+            attempt_number=attempt_num,
+        )
 
     now = timezone.now()
     if result.success:
-        attempt.status = AttemptStatus.DELIVERED
+        is_accepted_only = result.terminal_status == DeliveryStatus.SENT
+        attempt.status = AttemptStatus.SENT if is_accepted_only else AttemptStatus.DELIVERED
         attempt.provider_reference = result.provider_reference
         attempt.error_classification = ErrorClassification.NONE
         attempt.retry_eligible = False
         attempt.save(update_fields=['status', 'provider_reference', 'error_classification', 'retry_eligible', 'updated_at'])
 
-        record.status = DeliveryStatus.DELIVERED
+        record.status = DeliveryStatus.SENT if is_accepted_only else DeliveryStatus.DELIVERED
         record.attempt_count = attempt_num
         record.provider_reference = result.provider_reference
         record.sent_at = record.sent_at or now
-        record.delivered_at = now
+        if not is_accepted_only:
+            record.delivered_at = now
         record.error_code = ''
         record.error_message = ''
         record.save(

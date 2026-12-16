@@ -100,6 +100,7 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
   const [regenerationInstruction, setRegenerationInstruction] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationProgressMsg, setGenerationProgressMsg] = useState('');
+  const [generationProgressPct, setGenerationProgressPct] = useState(0);
   const [actionSuccessMsg, setActionSuccessMsg] = useState<string | null>(null);
   const [actionErrorMsg, setActionErrorMsg] = useState<string | null>(null);
 
@@ -196,12 +197,12 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
     setSelectedTargetLanguages(SUPPORTED_LANGUAGES.map((l) => l.code));
   };
 
-  // Generic Task Poller: 3s initial interval, 1.5x exponential backoff capped at 15s, 5-min max budget
+  // Generic Task Poller: 3s initial interval, 1.5x exponential backoff capped at 15s
   const startPollingTask = (
     taskId: string,
     maxDurationMs: number,
     initialDelayMs: number,
-    onTick: (attempt: number, status: string) => void,
+    onTick: (attempt: number, status: string, maxChecks: number, elapsedSec: number, maxSec: number) => void,
     onCompleted: () => Promise<void>,
     onFailed: (reason: string) => void
   ) => {
@@ -215,6 +216,18 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
     let attempts = 0;
     let currentDelay = Math.max(initialDelayMs, 3000);
     const startedAt = Date.now();
+
+    // Pre-calculate exact check budget so UI can show check X / N
+    let simElapsed = 0;
+    let simDelay = currentDelay;
+    let maxChecks = 0;
+    while (simElapsed < maxDurationMs) {
+      maxChecks += 1;
+      simElapsed += simDelay;
+      simDelay = Math.min(Math.round(simDelay * 1.5), 15000);
+    }
+    maxChecks = Math.max(maxChecks, 1);
+    const maxSec = Math.round(maxDurationMs / 1000);
 
     const scheduleNext = (delayMs: number) => {
       const timerId = window.setTimeout(async () => {
@@ -231,10 +244,11 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
             pollTimersRef.current.delete(taskId);
             onFailed(statusRes.error_detail || 'Background task failed.');
           } else {
-            onTick(attempts, statusRes.status);
-            if (Date.now() - startedAt >= maxDurationMs) {
+            const elapsedSec = Math.round((Date.now() - startedAt) / 1000);
+            onTick(attempts, statusRes.status, maxChecks, elapsedSec, maxSec);
+            if (Date.now() - startedAt >= maxDurationMs || attempts >= maxChecks) {
               pollTimersRef.current.delete(taskId);
-              onFailed('Task polling timed out after 5 minutes. Please refresh to check status.');
+              onFailed(`Task polling timed out after ${maxSec}s (${attempts}/${maxChecks} checks). Please refresh to check status.`);
             } else {
               currentDelay = Math.min(Math.round(currentDelay * 1.5), 15000);
               scheduleNext(currentDelay);
@@ -258,6 +272,7 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
   const handleGenerateAI = async () => {
     if (!campaign) return;
     setIsGenerating(true);
+    setGenerationProgressPct(5);
     setActionErrorMsg(null);
     setActionSuccessMsg(null);
     setGenerationProgressMsg('Dispatching AI generation task to background pipeline...');
@@ -281,13 +296,17 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
 
       startPollingTask(
         taskRes.id,
-        300000,
+        180000,
         3000,
-        (attempt, status) => {
-          setGenerationProgressMsg(`Processing... (Status: ${status}, check ${attempt})`);
+        (attempt, status, maxChecks, elapsedSec, maxSec) => {
+          setGenerationProgressPct(Math.min(95, Math.max(10, Math.round((attempt / maxChecks) * 100))));
+          setGenerationProgressMsg(
+            `Processing... (Status: ${status} · check ${attempt}/${maxChecks} · ${elapsedSec}s / ${maxSec}s max)`
+          );
         },
         async () => {
           setIsGenerating(false);
+          setGenerationProgressPct(100);
           setGenerationProgressMsg('');
           setActionSuccessMsg(
             `Successfully generated campaign content with ${selectedTargetLanguages.length} language selection(s)!`
@@ -904,7 +923,10 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
                   <Typography variant="body2" fontWeight={600} sx={{ mb: 1 }}>
                     {generationProgressMsg}
                   </Typography>
-                  <LinearProgress />
+                  <LinearProgress
+                    variant={generationProgressPct > 0 ? 'determinate' : 'indeterminate'}
+                    value={generationProgressPct}
+                  />
                 </Box>
               )}
 

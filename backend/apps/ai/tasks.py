@@ -10,7 +10,7 @@ from apps.core.languages import normalize_language_code
 logger = logging.getLogger("lingocast.apps.ai.tasks")
 
 
-@shared_task(bind=True, max_retries=3, default_retry_delay=2, soft_time_limit=150, time_limit=180)
+@shared_task(bind=True, max_retries=2, default_retry_delay=2, soft_time_limit=240, time_limit=270)
 def execute_ai_task(self, task_id: str):
     """
     Asynchronous worker task to execute AI generation or translation.
@@ -36,7 +36,7 @@ def execute_ai_task(self, task_id: str):
         task.started_at = timezone.now()
         task.save(update_fields=['status', 'started_at', 'updated_at'])
 
-    client = AIServiceClient(timeout=95 if task.task_type == AITaskType.CONTENT_GENERATION else 30)
+    client = AIServiceClient(timeout=120 if task.task_type == AITaskType.CONTENT_GENERATION else 45)
 
     try:
         if task.task_type == AITaskType.CONTENT_GENERATION:
@@ -303,7 +303,8 @@ def execute_ai_task(self, task_id: str):
             task_id, task.retry_count, task.max_retries, exc.message
         )
 
-        if task.retry_count < task.max_retries:
+        effective_max_retries = min(task.max_retries or 2, 2)
+        if task.retry_count < effective_max_retries:
             task.save(update_fields=['retry_count', 'updated_at'])
             # Bounded retry with exponential countdown
             raise self.retry(exc=exc, countdown=2 ** task.retry_count)

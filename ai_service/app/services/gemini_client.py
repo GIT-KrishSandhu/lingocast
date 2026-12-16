@@ -159,9 +159,22 @@ class GeminiClient:
                 last_error = exc
                 err_str = str(exc)
                 logger.warning("Gemini API attempt %d/%d failed: %s", attempt, self.max_retries, err_str)
-                if attempt < self.max_retries:
-                    # Exponential backoff
-                    time.sleep(0.5 * (2 ** (attempt - 1)))
+                non_retryable = any(
+                    token in err_str
+                    for token in (
+                        "RESOURCE_EXHAUSTED",
+                        "429",
+                        "401",
+                        "UNAUTHENTICATED",
+                        "PERMISSION_DENIED",
+                        "API_KEY_INVALID",
+                        "API key not valid",
+                        "ACCESS_TOKEN_TYPE_UNSUPPORTED",
+                    )
+                )
+                if attempt < self.max_retries and not non_retryable:
+                    # Non-blocking exponential backoff for transient errors only
+                    await asyncio.sleep(0.5 * (2 ** (attempt - 1)))
                 else:
                     break
 
@@ -171,7 +184,10 @@ class GeminiClient:
         if "RESOURCE_EXHAUSTED" in err_msg or "429" in err_msg:
             status_code = 429
             err_type = "QUOTA_EXCEEDED"
-        elif "PERMISSION_DENIED" in err_msg or "API_KEY_INVALID" in err_msg:
+        elif any(
+            token in err_msg
+            for token in ("PERMISSION_DENIED", "API_KEY_INVALID", "401", "UNAUTHENTICATED", "API key not valid")
+        ):
             status_code = 401
             err_type = "INVALID_CREDENTIALS"
         else:

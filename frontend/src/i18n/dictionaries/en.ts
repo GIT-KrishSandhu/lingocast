@@ -38,6 +38,15 @@ export const enDictionary = {
   'auth.fullName': 'Full Name',
   'auth.phone': 'Phone Number',
   'auth.preferredLanguage': 'Preferred Language',
+  'auth.confirmPassword': 'Confirm Password',
+  'auth.completeRegistration': 'Complete Registration',
+  'auth.creatingAccount': 'Creating Account...',
+  'auth.alreadyRegistered': 'Already registered?',
+  'auth.signInToAccount': 'Sign in to your account',
+  'auth.noAccount': "Don't have an account?",
+  'auth.registerAsRecipient': 'Register as a recipient',
+  'auth.demoProfiles': 'Demo Profiles',
+  'auth.quickDemoSignIn': 'Quick Demo Sign In:',
 
   // Navigation (Staff)
   'nav.dashboard': 'Dashboard',

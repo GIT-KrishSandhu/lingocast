@@ -67,8 +67,16 @@ class AIServiceClient:
             error_msg = response.text or f"HTTP {status_code} error from AI service"
             error_code = f"HTTP_{status_code}"
 
-        # Classify transient errors (eligible for Celery retry)
-        if status_code in (429, 502, 503, 504):
+        # Quota exhaustion (429) should fail fast without burning Celery retries
+        if status_code == 429:
+            raise AIPermanentError(
+                message=f"AI service quota/rate limit reached (429): {error_msg}",
+                status_code=status_code,
+                error_code=error_code,
+            )
+
+        # Classify transient errors (eligible for bounded Celery retry)
+        if status_code in (502, 503, 504):
             raise AITransientError(
                 message=f"Transient AI service error ({status_code}): {error_msg}",
                 status_code=status_code,

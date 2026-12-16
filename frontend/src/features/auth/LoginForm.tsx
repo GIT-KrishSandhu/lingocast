@@ -93,7 +93,7 @@ export const LoginForm: React.FC = () => {
         required
         fullWidth
         id="email"
-        label="Email Address"
+        label={t('auth.email')}
         autoComplete="email"
         autoFocus
         InputLabelProps={{ shrink: true }}
@@ -107,7 +107,7 @@ export const LoginForm: React.FC = () => {
         margin="normal"
         required
         fullWidth
-        label="Password"
+        label={t('auth.password')}
         type={showPassword ? 'text' : 'password'}
         id="password"
         autoComplete="current-password"
@@ -145,20 +145,20 @@ export const LoginForm: React.FC = () => {
 
       <Box sx={{ textAlign: 'center', mt: 2 }}>
         <Typography variant="body2" color="text.secondary">
-          Don't have an account?{' '}
+          {t('auth.noAccount')}{' '}
           <MuiLink component={RouterLink} to="/register" fontWeight={600} underline="hover">
-            Register as a recipient
+            {t('auth.registerAsRecipient')}
           </MuiLink>
         </Typography>
       </Box>
 
       {/* Quick Demo Credentials */}
       <Divider sx={{ my: 3 }}>
-        <Chip label="Demo Profiles" size="small" sx={{ fontSize: '0.75rem' }} />
+        <Chip label={t('auth.demoProfiles')} size="small" sx={{ fontSize: '0.75rem' }} />
       </Divider>
 
       <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1, textAlign: 'center' }}>
-        Quick Demo Sign In:
+        {t('auth.quickDemoSignIn')}
       </Typography>
 
       <Box

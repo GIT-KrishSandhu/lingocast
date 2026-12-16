@@ -41,7 +41,7 @@ class Settings(BaseSettings):
         description="Default Gemini model to use for generation",
     )
     GEMINI_TIMEOUT_SECONDS: int = Field(
-        default=30,
+        default=90,
         description="Timeout for Gemini API requests in seconds",
     )
     GEMINI_MAX_RETRIES: int = Field(

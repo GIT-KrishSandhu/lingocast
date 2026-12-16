@@ -80,10 +80,10 @@ export const RecipientRegisterForm: React.FC = () => {
   return (
     <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
       <Typography variant="h5" component="h2" fontWeight={600} gutterBottom>
-        Create Recipient Account
+        {t('auth.createAccount')}
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Register to receive public service announcements and emergency alerts in your language.
+        {t('auth.registerSubtitle')}
       </Typography>
 
       {error && (
@@ -97,7 +97,7 @@ export const RecipientRegisterForm: React.FC = () => {
         required
         fullWidth
         id="full_name"
-        label="Full Name"
+        label={t('auth.fullName')}
         autoComplete="name"
         autoFocus
         InputLabelProps={{ shrink: true }}
@@ -111,7 +111,7 @@ export const RecipientRegisterForm: React.FC = () => {
         required
         fullWidth
         id="email"
-        label="Email Address"
+        label={t('auth.email')}
         autoComplete="email"
         InputLabelProps={{ shrink: true }}
         error={!!errors.email || !!fieldErrors?.email}
@@ -123,7 +123,7 @@ export const RecipientRegisterForm: React.FC = () => {
         margin="normal"
         fullWidth
         id="phone"
-        label="Phone Number (Optional)"
+        label={t('auth.phone')}
         placeholder="+91..."
         autoComplete="tel"
         InputLabelProps={{ shrink: true }}
@@ -156,7 +156,7 @@ export const RecipientRegisterForm: React.FC = () => {
         margin="normal"
         required
         fullWidth
-        label="Password"
+        label={t('auth.password')}
         type={showPassword ? 'text' : 'password'}
         id="password"
         autoComplete="new-password"
@@ -183,7 +183,7 @@ export const RecipientRegisterForm: React.FC = () => {
         margin="normal"
         required
         fullWidth
-        label="Confirm Password"
+        label={t('auth.confirmPassword')}
         type={showPassword ? 'text' : 'password'}
         id="confirmPassword"
         InputLabelProps={{ shrink: true }}
@@ -201,14 +201,14 @@ export const RecipientRegisterForm: React.FC = () => {
         startIcon={<UserPlus size={18} />}
         sx={{ mt: 3, mb: 2 }}
       >
-        {isLoading ? 'Creating Account...' : 'Complete Registration'}
+        {isLoading ? t('auth.creatingAccount') : t('auth.completeRegistration')}
       </Button>
 
       <Box sx={{ textAlign: 'center', mt: 2 }}>
         <Typography variant="body2" color="text.secondary">
-          Already registered?{' '}
+          {t('auth.alreadyRegistered')}{' '}
           <MuiLink component={RouterLink} to="/login" fontWeight={600} underline="hover">
-            Sign in to your account
+            {t('auth.signInToAccount')}
           </MuiLink>
         </Typography>
       </Box>

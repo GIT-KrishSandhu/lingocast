@@ -108,6 +108,18 @@ export const aiApi = {
     return response.data;
   },
 
+  updateContent: async (
+    campaignId: string,
+    contentId: string,
+    payload: { subject?: string | null; content: string }
+  ): Promise<CampaignContent> => {
+    const response = await apiClient.patch(
+      `/campaigns/${campaignId}/contents/${contentId}/`,
+      payload
+    );
+    return response.data;
+  },
+
   evaluateContent: async (
     campaignId: string,
     contentId: string,

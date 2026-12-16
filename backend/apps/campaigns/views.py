@@ -27,6 +27,7 @@ from apps.campaigns.serializers import (
     SelectTemplateSerializer,
 )
 from apps.organizations.models import OrganizationMembership, StaffRole, MembershipStatus
+from apps.organizations.serializers import StaffMemberDetailsSerializer
 
 
 class CampaignViewSet(viewsets.ModelViewSet):
@@ -162,6 +163,22 @@ class CampaignViewSet(viewsets.ModelViewSet):
 
         return Response(self.get_serializer(campaign).data)
 
+    @action(detail=False, methods=['get'], url_path='assignable-staff')
+    def assignable_staff(self, request):
+        """Return active staff memberships in the active organization for assignment by Admins or Managers."""
+        membership = getattr(request, 'active_membership', None)
+        organization = getattr(request, 'active_organization', None)
+
+        if not organization or not membership or membership.role not in [StaffRole.ORG_ADMIN, StaffRole.CAMPAIGN_MANAGER]:
+            raise PermissionDenied("Only Organization Administrators and Campaign Managers can view assignable staff.")
+
+        memberships = OrganizationMembership.objects.select_related('staff_user').filter(
+            organization=organization,
+            status=MembershipStatus.ACTIVE,
+        ).order_by('-created_at')
+
+        return Response(StaffMemberDetailsSerializer(memberships, many=True).data, status=status.HTTP_200_OK)
+
     @action(detail=True, methods=['post'], url_path='assignments')
     def assign_staff(self, request, pk=None):
         campaign = self.get_object()
@@ -249,6 +266,9 @@ class CampaignViewSet(viewsets.ModelViewSet):
         if request.method == 'DELETE':
             content.delete()
             return Response(status=status.HTTP_204_NO_CONTENT)
+
+        if 'content' in request.data and not str(request.data.get('content') or '').strip():
+            return Response({"detail": "Content body cannot be empty."}, status=status.HTTP_400_BAD_REQUEST)
 
         serializer = CampaignContentSerializer(content, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)

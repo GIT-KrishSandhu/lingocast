@@ -290,3 +290,56 @@ def test_campaign_cross_tenant_isolation(api_client, org_and_staff):
     client_b = get_auth_client(api_client, data["user_b"].email, data["org_b"].id)
     res = client_b.get(f"/api/v1/campaigns/{camp_a.id}/")
     assert res.status_code == status.HTTP_404_NOT_FOUND
+
+
+@pytest.mark.django_db
+def test_assignable_staff_and_inter_role_collaboration(api_client, org_and_staff):
+    data = org_and_staff
+
+    # Campaign Manager and Org Admin can list assignable staff; Specialist cannot
+    client_mgr = get_auth_client(APIClient(), data["user_manager"].email, data["org_a"].id)
+    mgr_staff_res = client_mgr.get("/api/v1/campaigns/assignable-staff/")
+    assert mgr_staff_res.status_code == status.HTTP_200_OK
+    returned_membership_ids = {str(m["membership_id"]) for m in mgr_staff_res.data}
+    assert str(data["mem_specialist"].id) in returned_membership_ids
+
+    client_spec = get_auth_client(APIClient(), data["user_specialist"].email, data["org_a"].id)
+    spec_staff_res = client_spec.get("/api/v1/campaigns/assignable-staff/")
+    assert spec_staff_res.status_code == status.HTTP_403_FORBIDDEN
+
+    # Manager creates a campaign and assigns the specialist using membership_id
+    camp = Campaign.objects.create(
+        organization=data["org_a"],
+        title="Inter-Role Collaboration Drive",
+        campaign_type=CampaignType.AWARENESS,
+        created_by_membership=data["mem_manager"],
+        status=CampaignStatus.DRAFT,
+    )
+    assign_res = client_mgr.post(
+        f"/api/v1/campaigns/{camp.id}/assignments/",
+        {"membership_id": str(data["mem_specialist"].id)},
+        format="json",
+    )
+    assert assign_res.status_code == status.HTTP_201_CREATED
+
+    # Assigned specialist can see the campaign, create a variant, and edit it via PATCH
+    list_res = client_spec.get("/api/v1/campaigns/")
+    assert list_res.status_code == status.HTTP_200_OK
+    assert any(c["id"] == str(camp.id) for c in list_res.data["results"])
+
+    create_content_res = client_spec.post(
+        f"/api/v1/campaigns/{camp.id}/contents/",
+        {"language": "hi", "subject": "Initial Subject", "content": "Initial Hindi body"},
+        format="json",
+    )
+    assert create_content_res.status_code == status.HTTP_201_CREATED
+    content_id = create_content_res.data["id"]
+
+    patch_res = client_spec.patch(
+        f"/api/v1/campaigns/{camp.id}/contents/{content_id}/",
+        {"subject": "Edited Subject", "content": "Edited Hindi body"},
+        format="json",
+    )
+    assert patch_res.status_code == status.HTTP_200_OK
+    assert patch_res.data["subject"] == "Edited Subject"
+    assert patch_res.data["content"] == "Edited Hindi body"

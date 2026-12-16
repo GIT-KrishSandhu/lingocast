@@ -1,5 +1,6 @@
 import { apiClient } from './client';
 import { Campaign, CampaignCreateInput } from '@/types/campaign';
+import { StaffMemberDetail } from '@/types/auth';
 
 export interface CampaignListParams {
   search?: string;
@@ -56,6 +57,11 @@ export const campaignsApi = {
 
   reject: async (id: string, reason: string): Promise<Campaign> => {
     const response = await apiClient.post<Campaign>(`/campaigns/${id}/reject/`, { reason });
+    return response.data;
+  },
+
+  listAssignableStaff: async (): Promise<StaffMemberDetail[]> => {
+    const response = await apiClient.get<StaffMemberDetail[]>('/campaigns/assignable-staff/');
     return response.data;
   },
 

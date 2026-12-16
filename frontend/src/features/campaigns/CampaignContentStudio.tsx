@@ -33,6 +33,7 @@ import {
   Users,
   Send,
   BellRing,
+  Pencil,
 } from 'lucide-react';
 import { Campaign } from '@/types/campaign';
 import { CommunicationTemplate, CampaignContent } from '@/types/template';
@@ -132,6 +133,14 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
   const [translateTargetContent, setTranslateTargetContent] = useState<CampaignContent | null>(null);
   const [translateToLang, setTranslateToLang] = useState('ur');
   const [translateLoading, setTranslateLoading] = useState(false);
+
+  // Edit Variant Dialog State
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editTargetContent, setEditTargetContent] = useState<CampaignContent | null>(null);
+  const [editSubject, setEditSubject] = useState('');
+  const [editBody, setEditBody] = useState('');
+  const [editSubmitting, setEditSubmitting] = useState(false);
+  const [editModalError, setEditModalError] = useState<string | null>(null);
 
   // Demo In-App Alert Modal State
   const [sendDemoModalOpen, setSendDemoModalOpen] = useState(false);
@@ -454,6 +463,38 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
     } catch (err: any) {
       setPersonalizeLoading(false);
       setActionErrorMsg(extractApiError(err, 'Failed to dispatch personalization task.'));
+    }
+  };
+
+  const handleOpenEditVariant = (cc: CampaignContent) => {
+    setEditTargetContent(cc);
+    setEditSubject(cc.subject || '');
+    setEditBody(cc.content || '');
+    setEditModalError(null);
+    setEditModalOpen(true);
+  };
+
+  const handleSaveEditVariant = async () => {
+    if (!campaign || !editTargetContent) return;
+    if (!editBody.trim()) {
+      setEditModalError('Message content cannot be empty.');
+      return;
+    }
+
+    setEditSubmitting(true);
+    setEditModalError(null);
+    try {
+      await aiApi.updateContent(campaign.id, editTargetContent.id, {
+        subject: editSubject.trim() || null,
+        content: editBody.trim(),
+      });
+      setEditModalOpen(false);
+      setActionSuccessMsg('Variant content updated successfully.');
+      await onRefreshContents();
+    } catch (err: any) {
+      setEditModalError(extractApiError(err, 'Failed to update variant content.'));
+    } finally {
+      setEditSubmitting(false);
     }
   };
 
@@ -793,6 +834,15 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
 
                         {/* Action Buttons for Variant */}
                         <Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            startIcon={<Pencil size={14} />}
+                            onClick={() => handleOpenEditVariant(cc)}
+                          >
+                            {t('common.edit')}
+                          </Button>
+
                           <Button
                             size="small"
                             variant="outlined"
@@ -1332,6 +1382,59 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
             startIcon={<BellRing size={16} />}
           >
             {sendDemoLoading ? 'Delivering...' : 'Deliver Demo Alert'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Edit Variant Content Modal */}
+      <Dialog
+        open={editModalOpen}
+        onClose={() => !editSubmitting && setEditModalOpen(false)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle sx={{ fontWeight: 700 }}>
+          Edit Variant — {editTargetContent ? `${getLanguageMeta(editTargetContent.language).native} (${getLanguageMeta(editTargetContent.language).name})` : ''}
+        </DialogTitle>
+        <DialogContent dividers>
+          {editModalError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {editModalError}
+            </Alert>
+          )}
+          <Stack spacing={2} sx={{ mt: 0.5 }}>
+            <TextField
+              fullWidth
+              size="small"
+              label="Subject / Headline"
+              value={editSubject}
+              onChange={(e) => setEditSubject(e.target.value)}
+              inputProps={{ dir: getLanguageMeta(editTargetContent?.language).dir }}
+            />
+            <TextField
+              fullWidth
+              required
+              multiline
+              minRows={5}
+              maxRows={12}
+              label="Message Body"
+              value={editBody}
+              onChange={(e) => setEditBody(e.target.value)}
+              inputProps={{ dir: getLanguageMeta(editTargetContent?.language).dir }}
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, py: 2 }}>
+          <Button onClick={() => setEditModalOpen(false)} disabled={editSubmitting}>
+            {t('common.cancel')}
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            disabled={editSubmitting}
+            onClick={handleSaveEditVariant}
+          >
+            {editSubmitting ? t('common.savingChanges') : t('common.saveChanges')}
           </Button>
         </DialogActions>
       </Dialog>

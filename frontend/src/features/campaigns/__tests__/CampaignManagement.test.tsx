@@ -20,6 +20,7 @@ vi.mock('@/api/campaigns', () => ({
     reject: vi.fn(),
     assignStaff: vi.fn(),
     unassignStaff: vi.fn(),
+    listAssignableStaff: vi.fn(),
   },
 }));
 
@@ -60,6 +61,7 @@ describe('CampaignManagement Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     (segmentsApi.list as any).mockResolvedValue({ count: 0, results: [] });
+    (campaignsApi.listAssignableStaff as any).mockResolvedValue([]);
     (organizationsApi.listStaff as any).mockResolvedValue([]);
   });
 
@@ -237,7 +239,61 @@ describe('CampaignManagement Component', () => {
       expect(screen.getByText('Statewide Polio Immunization Campaign 2026')).toBeInTheDocument();
     });
     expect(segmentsApi.list).not.toHaveBeenCalled();
-    expect(organizationsApi.listStaff).not.toHaveBeenCalled();
+    expect(campaignsApi.listAssignableStaff).not.toHaveBeenCalled();
+  });
+
+  it('allows Campaign Manager to list assignable staff and assign using membership_id rather than user id', async () => {
+    (campaignsApi.list as any).mockResolvedValueOnce({
+      count: 1,
+      results: [
+        {
+          id: 'camp-mgr-1',
+          title: 'Monsoon Water Safety',
+          campaign_type: 'AWARENESS',
+          status: 'DRAFT',
+          created_by_name: 'Manager',
+          segments: [],
+          assignments: [],
+          created_at: '2026-03-01T10:00:00Z',
+        },
+      ],
+    });
+    (segmentsApi.list as any).mockResolvedValueOnce({ count: 0, results: [] });
+    (campaignsApi.listAssignableStaff as any).mockResolvedValueOnce([
+      {
+        id: 'user-spec-999',
+        membership_id: 'mem-spec-111',
+        email: 'specialist@example.org',
+        full_name: 'Priya Specialist',
+        is_active: true,
+        role: 'COMMUNICATION_SPECIALIST',
+        status: 'ACTIVE',
+      },
+    ]);
+    (campaignsApi.assignStaff as any).mockResolvedValueOnce(undefined);
+
+    render(
+      <Provider store={createMockStore('CAMPAIGN_MANAGER')}>
+        <MemoryRouter>
+          <CampaignManagement />
+        </MemoryRouter>
+      </Provider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Monsoon Water Safety')).toBeInTheDocument();
+    });
+    expect(campaignsApi.listAssignableStaff).toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: /Assign/i }));
+    expect(screen.getByText('Priya Specialist')).toBeInTheDocument();
+
+    const assignButtons = screen.getAllByRole('button', { name: /^Assign$/i });
+    fireEvent.click(assignButtons[assignButtons.length - 1]);
+
+    await waitFor(() => {
+      expect(campaignsApi.assignStaff).toHaveBeenCalledWith('camp-mgr-1', 'mem-spec-111');
+    });
   });
 });
 

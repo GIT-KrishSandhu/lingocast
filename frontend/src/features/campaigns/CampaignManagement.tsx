@@ -45,7 +45,7 @@ import { useI18n } from '@/i18n';
 import { campaignsApi } from '@/api/campaigns';
 import { segmentsApi } from '@/api/segments';
 import { templatesApi } from '@/api/templates';
-import { organizationsApi, StaffMembership } from '@/api/organizations';
+import { StaffMembership } from '@/api/organizations';
 import { Campaign, CampaignType, CampaignStatus } from '@/types/campaign';
 import { AudienceSegment } from '@/types/segment';
 import { CommunicationTemplate, CampaignContent } from '@/types/template';
@@ -118,6 +118,7 @@ export const CampaignManagement: React.FC = () => {
   // Specialist Assignment Dialog State
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
   const [assignCampaign, setAssignCampaign] = useState<Campaign | null>(null);
+  const [assignError, setAssignError] = useState<string | null>(null);
 
   // Multi-Channel Distribution Dialog State (M3 Stage 2)
   const [distDialogOpen, setDistDialogOpen] = useState(false);
@@ -154,8 +155,8 @@ export const CampaignManagement: React.FC = () => {
 
       if (canManage && activeOrganization?.id) {
         try {
-          const staff = await organizationsApi.listStaff(activeOrganization.id);
-          setStaffList(staff);
+          const staff = await campaignsApi.listAssignableStaff();
+          setStaffList(Array.isArray(staff) ? staff : []);
         } catch {
           // Non-blocking staff list fetch
         }
@@ -302,16 +303,21 @@ export const CampaignManagement: React.FC = () => {
     );
   };
 
+  const currentAssignCampaign = campaigns.find((c) => c.id === assignCampaign?.id) || assignCampaign;
+
   const handleToggleAssignment = async (campaignId: string, membershipId: string, isAssigned: boolean) => {
+    setAssignError(null);
     try {
       if (isAssigned) {
         await campaignsApi.unassignStaff(campaignId, membershipId);
       } else {
         await campaignsApi.assignStaff(campaignId, membershipId);
       }
-      loadData();
+      await loadData();
     } catch (err: any) {
-      setApiError(err?.response?.data?.detail || 'Failed to update assignment.');
+      const msg = err?.response?.data?.detail || 'Failed to update assignment.';
+      setAssignError(msg);
+      setApiError(msg);
     }
   };
 
@@ -867,22 +873,37 @@ export const CampaignManagement: React.FC = () => {
       </Dialog>
 
       {/* Specialist Assignment Dialog */}
-      <Dialog open={assignDialogOpen} onClose={() => setAssignDialogOpen(false)} maxWidth="sm" fullWidth>
+      <Dialog
+        open={assignDialogOpen}
+        onClose={() => {
+          setAssignDialogOpen(false);
+          setAssignError(null);
+        }}
+        maxWidth="sm"
+        fullWidth
+      >
         <DialogTitle sx={{ fontWeight: 700 }}>Assign Communication Specialists</DialogTitle>
         <DialogContent dividers>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
             Assign communication specialists to collaborate on content preparation for{' '}
-            <strong>{assignCampaign?.title}</strong>.
+            <strong>{currentAssignCampaign?.title}</strong>.
           </Typography>
+
+          {assignError && (
+            <Alert severity="error" sx={{ mb: 2 }} onClose={() => setAssignError(null)}>
+              {assignError}
+            </Alert>
+          )}
 
           {staffList.length === 0 ? (
             <Alert severity="info">No other staff members found in this organization.</Alert>
           ) : (
             <Stack spacing={1}>
               {staffList.map((member) => {
-                const isAssigned = assignCampaign?.assignments.some((a) => a.id === member.id) ?? false;
+                const membershipId = member.membership_id || member.id;
+                const isAssigned = currentAssignCampaign?.assignments.some((a) => a.id === membershipId) ?? false;
                 return (
-                  <Card key={member.id} variant="outlined" sx={{ p: 1.5 }}>
+                  <Card key={membershipId} variant="outlined" sx={{ p: 1.5 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Box>
                         <Typography variant="subtitle2" fontWeight={600}>
@@ -896,7 +917,9 @@ export const CampaignManagement: React.FC = () => {
                         size="small"
                         variant={isAssigned ? 'outlined' : 'contained'}
                         color={isAssigned ? 'error' : 'primary'}
-                        onClick={() => assignCampaign && handleToggleAssignment(assignCampaign.id, member.id, isAssigned)}
+                        onClick={() =>
+                          currentAssignCampaign && handleToggleAssignment(currentAssignCampaign.id, membershipId, isAssigned)
+                        }
                       >
                         {isAssigned ? 'Remove' : 'Assign'}
                       </Button>
@@ -908,7 +931,14 @@ export const CampaignManagement: React.FC = () => {
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button onClick={() => setAssignDialogOpen(false)}>Done</Button>
+          <Button
+            onClick={() => {
+              setAssignDialogOpen(false);
+              setAssignError(null);
+            }}
+          >
+            Done
+          </Button>
         </DialogActions>
       </Dialog>
 

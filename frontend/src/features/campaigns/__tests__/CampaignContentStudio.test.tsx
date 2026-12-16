@@ -8,6 +8,7 @@ vi.mock('@/api/client', () => ({
   apiClient: {
     get: vi.fn(),
     post: vi.fn(),
+    patch: vi.fn(),
   },
 }));
 
@@ -210,5 +211,52 @@ describe('CampaignContentStudio Component & aiApi routing', () => {
       />
     );
     expect(screen.getByRole('button', { name: /send demo in-app alert/i })).toBeInTheDocument();
+  });
+
+  it('allows editing variant subject and body in Multilingual Variants tab via PATCH', async () => {
+    (apiClient.patch as any).mockResolvedValueOnce({
+      data: {
+        ...makeContents('DRAFT')[0],
+        subject: 'Updated Polio Notice',
+        content: 'Updated message body for citizens.',
+      },
+    });
+    const refreshFn = vi.fn().mockResolvedValue(undefined);
+
+    render(
+      <CampaignContentStudio
+        open={true}
+        onClose={vi.fn()}
+        campaign={sampleCampaign}
+        contents={makeContents('DRAFT')}
+        onRefreshContents={refreshFn}
+        availableTemplates={[]}
+        onSelectTemplate={vi.fn()}
+        userRole="COMMUNICATION_SPECIALIST"
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /^edit$/i }));
+    expect(screen.getByText(/Edit Variant/i)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Subject \/ Headline/i), {
+      target: { value: 'Updated Polio Notice' },
+    });
+    fireEvent.change(screen.getByLabelText(/Message Body/i), {
+      target: { value: 'Updated message body for citizens.' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /save changes/i }));
+
+    await waitFor(() => {
+      expect(apiClient.patch).toHaveBeenCalledWith(
+        '/campaigns/camp-1/contents/cc-en-1/',
+        {
+          subject: 'Updated Polio Notice',
+          content: 'Updated message body for citizens.',
+        }
+      );
+      expect(refreshFn).toHaveBeenCalled();
+    });
   });
 });

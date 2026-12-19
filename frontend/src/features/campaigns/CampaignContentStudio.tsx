@@ -301,7 +301,7 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
         },
       });
 
-      setGenerationProgressMsg('AI Task queued. Waiting for Gemini & Translation worker...');
+      setGenerationProgressMsg('AI Task queued. Generating and translating content...');
 
       startPollingTask(
         taskRes.id,
@@ -579,7 +579,7 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
       setActionSuccessMsg(res.message);
       setSendDemoModalOpen(false);
     } catch (err: any) {
-      setActionErrorMsg(extractApiError(err, 'Failed to deliver demo in-app alert.'));
+      setActionErrorMsg(extractApiError(err, 'Failed to deliver in-app alert.'));
     } finally {
       setSendDemoLoading(false);
     }
@@ -964,10 +964,6 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
           {/* TAB 1: AI GENERATION & FAN-OUT FORM */}
           {activeTab === 1 && (
             <Box>
-              <Alert severity="info" sx={{ mb: 3 }}>
-                Generate official campaign messaging using Google Gemini (`gemini-3.8-flash`) and fan-out translations across the 13 supported languages.
-              </Alert>
-
               {isGenerating && (
                 <Box sx={{ mb: 3 }}>
                   <Typography variant="body2" fontWeight={600} sx={{ mb: 1 }}>
@@ -1263,7 +1259,7 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
         <DialogTitle sx={{ fontWeight: 700 }}>Translate Content Variant</DialogTitle>
         <DialogContent dividers>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Translate from <strong>{getLanguageMeta(translateTargetContent?.language).name}</strong> to another supported language using Google Cloud Translation (NMT):
+            Translate from <strong>{getLanguageMeta(translateTargetContent?.language).name}</strong> to another supported language:
           </Typography>
           <TextField
             select
@@ -1303,9 +1299,9 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
         </DialogActions>
       </Dialog>
 
-      {/* SEND DEMO IN-APP ALERT MODAL (JOURNEY D) */}
+      {/* SEND IN-APP ALERT MODAL */}
       <Dialog open={sendDemoModalOpen} onClose={() => !sendDemoLoading && setSendDemoModalOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ fontWeight: 700 }}>Send Demo In-App Alert to Recipient</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>Send In-App Alert to Recipient</DialogTitle>
         <DialogContent dividers>
           <Alert severity="info" sx={{ mb: 2 }}>
             Local/demo in-app delivery only (external SMS/Email/WhatsApp channels belong to Milestone 3). When an approved translation matching the recipient&apos;s preferred language exists, that variant will be delivered automatically.
@@ -1357,7 +1353,7 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
           {demoDeliveries.length > 0 && (
             <Box sx={{ mt: 2 }}>
               <Typography variant="caption" fontWeight={700} color="text.secondary" display="block" sx={{ mb: 1 }}>
-                Recent Demo Deliveries for This Campaign:
+                Recent In-App Deliveries for This Campaign:
               </Typography>
               <Stack spacing={0.75}>
                 {demoDeliveries.slice(0, 5).map((d) => (
@@ -1381,7 +1377,7 @@ export const CampaignContentStudio: React.FC<CampaignContentStudioProps> = ({
             onClick={handleDispatchDemoAlert}
             startIcon={<BellRing size={16} />}
           >
-            {sendDemoLoading ? 'Delivering...' : 'Deliver Demo Alert'}
+            {sendDemoLoading ? 'Delivering...' : 'Deliver Alert'}
           </Button>
         </DialogActions>
       </Dialog>

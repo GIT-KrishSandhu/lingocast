@@ -64,8 +64,8 @@ describe('LandingPage Stage 3', () => {
     expect(
       screen.getByText('Multilingual public communication, from planning to meaningful engagement.')
     ).toBeInTheDocument();
-    expect(screen.getByText('Illustrative Product Preview')).toBeInTheDocument();
-    expect(screen.getByText('Simulated Channels')).toBeInTheDocument();
+    expect(screen.getByText('Product Preview')).toBeInTheDocument();
+    expect(screen.getByText('Supported Delivery Mediums')).toBeInTheDocument();
     expect(screen.getByText('How LingoCast Works')).toBeInTheDocument();
     expect(screen.getByText('Platform Capabilities')).toBeInTheDocument();
     expect(screen.getByText('Ready to explore LingoCast?')).toBeInTheDocument();

@@ -104,3 +104,73 @@ def test_gemini_provider_error_handling(client, valid_auth_headers):
         data = response.json()
         assert data["detail"]["code"] == "QUOTA_EXCEEDED"
 
+
+@pytest.mark.asyncio
+async def test_gemini_fallback_model_on_503():
+    """Verify GeminiClient immediately falls back to backup model when primary returns 503."""
+    from types import SimpleNamespace
+    from app.schemas.generation import ContentGenerationRequest
+    from app.services.gemini_client import GeminiClient
+
+    calls = []
+
+    def fake_generate_content(model, contents, config):
+        calls.append(model)
+        if model == "gemini-3.5-flash-lite":
+            raise RuntimeError("503 UNAVAILABLE. High demand.")
+        return SimpleNamespace(text='{"subject": "Backup Subject", "body": "Backup Body"}')
+
+    fake_client = SimpleNamespace(models=SimpleNamespace(generate_content=fake_generate_content))
+
+    with patch("google.genai.Client", return_value=fake_client):
+        gc = GeminiClient(
+            api_key="test-valid-key-123456",
+            model="gemini-3.5-flash-lite",
+            fallback_models=["gemini-3.5-flash", "gemini-3.6-flash"],
+        )
+        req = ContentGenerationRequest(
+            campaign_title="Water Safety",
+            campaign_description="Boil water",
+            campaign_type="AWARENESS",
+            requested_content_type="ANNOUNCEMENT",
+            requested_language="en",
+            channel_type="EMAIL",
+        )
+        res = await gc.generate_content(req)
+
+    assert calls == ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
+    assert res.model == "gemini-3.5-flash"
+    assert res.subject == "Backup Subject"
+    assert res.body == "Backup Body"
+    assert res.metadata["fallback_used"] is True
+
+
+def test_prompt_contains_double_brace_placeholders():
+    """Ensure f-string escaping preserves literal {{...}} double-brace placeholders in prompts."""
+    from app.schemas.generation import ContentGenerationRequest
+    from app.services.prompt_templates import PromptTemplateEngine
+
+    req = ContentGenerationRequest(
+        campaign_title="Water Safety",
+        campaign_description="Boil water",
+        campaign_type="AWARENESS",
+        requested_content_type="ANNOUNCEMENT",
+        requested_language="en",
+        channel_type="EMAIL",
+    )
+    prompt = PromptTemplateEngine.build_prompt(req)
+    assert "{{recipient_name}}" in prompt
+    assert "{{city}}" in prompt
+    assert "{{organization_name}}" in prompt
+    assert "{{contact_info}}" in prompt
+
+
+def test_extract_subject_and_body_from_truncated_json():
+    """Ensure truncated JSON from Gemini still yields clean subject and body without raw JSON wrapper."""
+    from app.services.gemini_client import _extract_subject_and_body
+
+    truncated = '{"subject": "Alert for {{city}}", "body": "Dear {{recipient_name}},\\n\\nStay safe in {{city}}.'
+    subject, body = _extract_subject_and_body(truncated, "Fallback")
+    assert subject == "Alert for {{city}}"
+    assert body == "Dear {{recipient_name}},\n\nStay safe in {{city}}."
+

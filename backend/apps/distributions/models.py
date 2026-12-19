@@ -129,10 +129,11 @@ class DistributionJob(TimeStampedUUIDModel):
         self.delivered_count = delivered
         self.failed_count = failed
 
-        if self.status != DistributionJobStatus.CANCELLED and queued == 0 and sent == 0 and total > 0:
+        if self.status != DistributionJobStatus.CANCELLED and queued == 0 and total > 0:
+            succeeded = sent + delivered
             if failed == 0:
                 self.status = DistributionJobStatus.COMPLETED
-            elif delivered > 0:
+            elif succeeded > 0:
                 self.status = DistributionJobStatus.PARTIALLY_FAILED
             else:
                 self.status = DistributionJobStatus.FAILED

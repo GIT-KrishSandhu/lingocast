@@ -1,6 +1,15 @@
+import re
 from django.utils import timezone
 from apps.core.languages import get_language_display_name, normalize_language_code
-from apps.templates.placeholders import safe_render_template
+from apps.templates.placeholders import ALLOWED_PLACEHOLDERS, safe_render_template
+
+_SINGLE_BRACE_WHITELIST_RE = re.compile(
+    r'(?<!\{)\{\s*(' + '|'.join(re.escape(k) for k in ALLOWED_PLACEHOLDERS) + r')\s*\}(?!\})'
+)
+
+
+def _normalize_single_brace_tokens(text: str) -> str:
+    return _SINGLE_BRACE_WHITELIST_RE.sub(r'{{\1}}', text)
 
 
 def build_campaign_delivery_context(
@@ -47,8 +56,8 @@ def render_campaign_message(
     """
     Render campaign subject and body using the whitelisted placeholder engine.
     """
-    raw_subject = subject or fallback_subject
+    raw_subject = _normalize_single_brace_tokens(subject or fallback_subject)
     rendered_subject = safe_render_template(raw_subject, context)
-    rendered_body = safe_render_template(body or '', context)
+    rendered_body = safe_render_template(_normalize_single_brace_tokens(body or ''), context)
     return rendered_subject, rendered_body
 

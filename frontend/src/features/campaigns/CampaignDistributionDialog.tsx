@@ -333,7 +333,11 @@ export const CampaignDistributionDialog: React.FC<Props> = ({
                       />
                     </TableCell>
                     <TableCell>{job.total_targets}</TableCell>
-                    <TableCell>{job.delivered_count}</TableCell>
+                    <TableCell>
+                      {job.sent_count > 0
+                        ? `${job.delivered_count + job.sent_count} (${job.sent_count} sent)`
+                        : job.delivered_count}
+                    </TableCell>
                     <TableCell>{job.failed_count}</TableCell>
                     <TableCell align="right">
                       <Stack direction="row" spacing={1} justifyContent="flex-end">

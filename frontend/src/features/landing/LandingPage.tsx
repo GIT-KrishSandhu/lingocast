@@ -282,12 +282,6 @@ export const LandingPage: React.FC = () => {
                       color="secondary"
                       sx={{ fontWeight: 700 }}
                     />
-                    <Chip
-                      label={t('landing.previewSimulated')}
-                      size="small"
-                      variant="outlined"
-                      color="info"
-                    />
                   </Stack>
 
                   <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>

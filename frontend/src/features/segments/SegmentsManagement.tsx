@@ -604,7 +604,7 @@ export const SegmentsManagement: React.FC = () => {
                   Audience Reach Preview
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Calculates real-time matching audience records directly in PostgreSQL database.
+                  Calculates real-time matching audience records.
                 </Typography>
               </Box>
 

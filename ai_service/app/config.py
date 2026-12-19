@@ -48,6 +48,13 @@ class Settings(BaseSettings):
         default=3,
         description="Max retry attempts on transient Gemini errors",
     )
+    GEMINI_FALLBACK_MODELS: str = Field(
+        default="gemini-3.5-flash,gemini-3.6-flash,gemini-3.7-flash,gemini-3.8-flash,gemini-3.1-flash-lite",
+        description="Comma-separated backup Gemini models tried immediately on 503/504/429/404",
+    )
+
+    def get_fallback_models(self) -> list[str]:
+        return [m.strip() for m in self.GEMINI_FALLBACK_MODELS.split(",") if m.strip()]
 
     # Translation General Settings
     ACTIVE_TRANSLATION_PROVIDER: str = Field(

@@ -261,9 +261,6 @@ export const AnalyticsDashboard: React.FC = () => {
                   <Typography variant="caption" color="text.secondary" display="block">
                     {data.delivery_metrics.delivered_count} / {data.delivery_metrics.denominator} {t('analytics.deliveredOfIntended')}
                   </Typography>
-                  {data.delivery_metrics.simulated_only && (
-                    <Chip label={t('analytics.simulatedBadge')} size="small" variant="outlined" sx={{ mt: 1 }} />
-                  )}
                 </CardContent>
               </Card>
             </Grid>

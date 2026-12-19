@@ -115,6 +115,9 @@ DOMAIN SPECIFIC GUIDANCE:
 FORMAT & CHANNEL GUIDANCE:
 {content_guide}
 {channel_guide}
+
+PERSONALIZATION PLACEHOLDERS:
+Use LingoCast's supported template placeholders naturally inside the message body (for example: greeting with `{{{{recipient_name}}}}`, referencing `{{{{city}}}}` or `{{{{state}}}}`, attributing `{{{{organization_name}}}}`, and closing with `{{{{contact_info}}}}` or `{{{{date}}}}` where appropriate). Keep the exact double-curly-brace syntax (e.g., `{{{{recipient_name}}}}`, `{{{{city}}}}`, `{{{{organization_name}}}}`, `{{{{contact_info}}}}`) and do NOT invent any other `{{{{...}}}}` placeholder names.
 {regeneration_section}
 
 OUTPUT SPECIFICATION:

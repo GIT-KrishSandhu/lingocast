@@ -210,7 +210,7 @@ describe('CampaignContentStudio Component & aiApi routing', () => {
         userRole="ORG_ADMIN"
       />
     );
-    expect(screen.getByRole('button', { name: /send demo in-app alert/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /send in-app alert/i })).toBeInTheDocument();
   });
 
   it('allows editing variant subject and body in Multilingual Variants tab via PATCH', async () => {
